@@ -1,0 +1,44 @@
+.opening{--paint:
+ radial-gradient(ellipse 60% 73% at 107% 75%,#ffe398 1%,#ff855b 49%,transparent 88%),
+ conic-gradient(from 133deg at 68% 1%,transparent 18deg,#fffda22e 39deg,#ff5d5f 72deg,transparent 94deg),
+ radial-gradient(ellipse 79% 62% at -19% 112%,#5226c6 0%,#b2216c 40%,transparent 85%),
+ linear-gradient(115deg,#ff8556,#ff4854 31%,#fa526d 63%,#b51d51)}
+.opening h1,.close h1{left:112px;top:407px;color:var(--ink);font-size:122px}
+.jaws{position:absolute;width:1120px;height:1080px;top:0;left:799px;filter:drop-shadow(0 29px 18px #340e4245)}
+.opening:not(.field)::before{background:radial-gradient(ellipse 38% 84% at 76% 9%,#822050 0%,#b41c4b88 50%,transparent 85%),var(--paint)}
+.day{--paint:
+ radial-gradient(ellipse 53% 53% at 0% 115%,#ff8763,#ff5265 39%,transparent 82%),
+ radial-gradient(ellipse 44% 80% at 104% 28%,#416cff 2%,#3421c9 49%,transparent 98%),
+ conic-gradient(from 117deg at 67% -1%,#141239 0 37deg,#5e40fb 71deg,#15143e 115deg),
+ #191845}
+.day h1,.counter h1{width:100%;text-align:center;top:118px;font-size:96px}
+.counter{--paint:
+ radial-gradient(ellipse 60% 92% at 2% 90%,#ff8d64,#da4879 39%,transparent 90%),
+ radial-gradient(ellipse 64% 44% at 88% 98%,#7fe1ff,#456bff 54%,transparent 95%),
+ linear-gradient(145deg,#292077,#110e37 69%,#16389d)}
+.counter h1{font-size:85px}
+.counter .times{position:absolute;left:580px;top:320px;font:740 166px/1 Geist;letter-spacing:-.067em;display:flex;align-items:end}
+.times time{width:480px;text-align:center}
+.times time:first-child{color:var(--yellow)}
+.times span{display:block;letter-spacing:-.04em;font:660 66px/1.2 Geist}
+.times svg{width:158px;position:relative;margin:0 21px 32px}
+.counter .daystrip{top:619px;filter:drop-shadow(0 20px 15px #0c07246b)}
+.counter .bell{top:222px;transform-origin:50% 82%;filter:drop-shadow(0 12px 8px #0b052655)}
+.close{--paint:
+ radial-gradient(ellipse 50% 53% at 4% 96%,#eefeff,#b5eaff 32%,transparent 90%),
+ radial-gradient(ellipse 44% 62% at 106% 67%,#ffe5dd,#d8d8ff 42%,transparent 94%),
+ conic-gradient(from 200deg at 84% 19%,#cfdfff 0deg,#81bbff 53deg,#97deff 73deg,#cfebff 122deg),
+ #b6dcff}
+.close h1{font-size:110px;top:292px}
+.address{position:absolute;top:946px;left:119px;color:var(--ink);font:630 39px/1.2 Geist;letter-spacing:-.025em}
+.qr{position:absolute;top:564px;left:119px;width:344px;height:344px}
+aside{position:fixed;inset:auto 0 0 0;max-height:57vh;overflow:auto;background:#111127f7;color:#fffdf7;padding:1em 6%;font-size:clamp(16px,1.5vw,36px);line-height:1.4}
+aside p{margin:.5em 0}aside b{font-family:Mono;color:var(--yellow)}
+@page{size:1920px 1080px;margin:0}
+@media print{
+ html,body{overflow:visible;margin:0;padding:0;background:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ main{transform:none;position:static;height:auto}
+ section,section[hidden]{position:relative;display:block;break-after:page;break-inside:avoid}
+ section.close{break-after:auto}
+ aside,.field,.field[hidden]{display:none}
+}
