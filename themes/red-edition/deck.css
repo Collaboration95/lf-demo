@@ -1,0 +1,29 @@
+main{left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--fit,1))}
+section{position:absolute;inset:0;background:var(--ink);overflow:hidden}
+section canvas{position:absolute;inset:0;pointer-events:none}
+[data-scene=field]{background:#fa4129}
+[data-scene=grip] h1{top:414px;left:105px;width:985px;font-size:120px;letter-spacing:-.055em}
+[data-scene=grip] em,[data-scene=open] em{color:var(--lemon);font-size:122px}
+aside{position:fixed;right:0;top:0;color:var(--warm);background:var(--ink);border-left:5px solid var(--red);height:100%;width:min(680px,100%);overflow:auto;padding:clamp(18px,3vw,48px);font:600 clamp(22px,2.5vw,34px)/1.16 Newsreader,serif}
+aside p{margin:0 0 1em}
+aside b{display:block;color:var(--lemon);font:900 .72em/1.5 Archivo,sans-serif}
+@page{size:1920px 1080px;margin:0}
+@media print{
+  html,body,main{display:block;position:static;overflow:visible;height:auto;width:1920px;transform:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  main section[hidden],main section{position:relative;display:block;width:1920px;height:1080px;break-inside:avoid;break-after:page}
+  main [data-scene=open]{break-after:auto}
+  section canvas:not(:last-of-type){display:none}
+  main section[data-scene=field],aside{display:none}
+}
+[data-scene=day] h1{top:162px;font-size:84px;letter-spacing:-.052em}
+[data-scene=day] h1 em{font-size:99px}
+[data-scene=day] h1 span{color:var(--lemon)}
+[data-scene=bell] h1{top:126px;font-size:92px}
+[data-scene=bell] h1 em{font-size:108px}
+time{position:absolute;top:402px;text-align:center;width:520px;font-size:152px;letter-spacing:-.056em}
+time span{display:block;font:italic 600 68px/1.05 Newsreader;letter-spacing:-.02em}
+time:first-of-type{left:566px;color:var(--lemon)}
+time:last-of-type{left:1256px}
+[data-scene=open] h1{left:120px;top:204px;width:902px;font-size:102px;letter-spacing:-.052em}
+[data-scene=open] img{position:absolute;left:366px;top:475px;width:410px;height:410px;background:white;box-shadow:10px 10px var(--red)}
+.address{position:absolute;left:120px;top:923px;width:902px;text-align:center;font:900 35px/1.2 Archivo,sans-serif;letter-spacing:-.04em}

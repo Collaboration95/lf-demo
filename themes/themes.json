@@ -1,0 +1,14 @@
+[
+  { "slug": "pocket-bellows", "name": "Pocket Bellows", "made_of": "Rubber, enamel and glass", "field": "#2B2FA8" },
+  { "slug": "last-train", "name": "Last Train", "made_of": "A miniature Singapore viaduct at dusk", "field": "#08767B" },
+  { "slug": "echo-glass", "name": "Echo Glass", "made_of": "Stacked glass and light", "field": "#0F142B" },
+  { "slug": "red-edition", "name": "Red Edition", "made_of": "Ink on a matchbox", "field": "#FF4B33" },
+  { "slug": "soft-jaws", "name": "Soft Jaws", "made_of": "Clay, one frame at a time", "field": "#7A2A56" },
+  { "slug": "night-scope", "name": "Night Scope", "made_of": "Phosphor on curved glass", "field": "#0C4953" },
+  { "slug": "shuttle", "name": "Shuttle", "made_of": "Thread on green cloth", "field": "#116056" },
+  { "slug": "thermal-bath", "name": "Thermal Bath", "made_of": "Heat", "field": "#4F39F6" },
+  { "slug": "cutaway", "name": "Cutaway", "made_of": "Cut paper", "field": "#4E6BFF" },
+  { "slug": "deep-current", "name": "Deep Current", "made_of": "Water and light", "field": "#0456A0" },
+  { "slug": "index-case", "name": "Index Case", "made_of": "Lacquer, brass and leather", "field": "#782651" },
+  { "slug": "shutter-speed", "name": "Shutter Speed", "made_of": "A long exposure", "field": "#171714" }
+]

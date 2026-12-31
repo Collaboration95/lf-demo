@@ -1,0 +1,58 @@
+@font-face{font-family:Geist;src:url(geist.woff2);font-weight:100 900;font-display:block}
+@font-face{font-family:Mono;src:url(geist-mono.woff2);font-weight:100 900;font-display:block}
+*{box-sizing:border-box}
+:root{--yellow:#fbff81;--milk:#fffdf7;--ink:#191845}
+body{margin:0;overflow:hidden;background:#09081a;color:var(--milk);font:500 32px/1.14 Geist,sans-serif}
+main,section{width:1920px;height:1080px}
+main{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--fit,1))}
+section{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:var(--ink)}
+section::before,section::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+section::before{inset:-95px;filter:blur(52px);background:var(--paint)}
+section::after{inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,#16013211 3px 4px),var(--grain);opacity:.72}
+h1{font-size:114px;line-height:1.02;letter-spacing:-.049em;font-weight:700;position:absolute;margin:0;white-space:nowrap;z-index:1}
+h1 b{color:var(--yellow);font-size:122px;font-weight:790;vertical-align:-.052em;letter-spacing:-.054em;margin:0 .034em}
+canvas,svg{position:absolute;display:block}
+.instrument{left:0;filter:drop-shadow(0 10px 5px #0e07253d) drop-shadow(0 34px 23px #14082b77)}
+.gap,.cover{
+ --paint:
+ radial-gradient(ellipse 61% 45% at 69% 115%,#ffe575 0%,#ff6a52 45%,transparent 93%),
+ conic-gradient(from 240deg at 107% 53%,transparent 5deg,#ff5765 15deg,#d5125344 33deg,transparent 50deg),
+ radial-gradient(ellipse 56% 73% at 112% 91%,#ff654a 2%,#f63260 44%,transparent 83%),
+ radial-gradient(ellipse 65% 50% at 0% 101%,#8bdcff 7%,#436bff 43%,transparent 90%),
+ conic-gradient(from 295deg at 25% 95%,#19184500 0 78deg,#6245ef 95deg,#5236e44d 121deg,#39227800 152deg),
+ linear-gradient(122deg,#120e36 1%,#181646 49%,#53204c 79%,#ff6953)}
+.gap h1{left:113px;top:291px;font-size:86px;letter-spacing:-.035em}
+.one,.cockpit,.how{
+ --paint:
+ radial-gradient(ellipse 62% 56% at -4% 106%,#99fcff 6%,#4e9cff 48%,transparent 89%),
+ conic-gradient(from 171deg at 44% 7%,transparent 0 3deg,#368aff8c 31deg,#2f5dff28 52deg,transparent 76deg),
+ radial-gradient(ellipse 80% 55% at 98% 110%,#8f88e3 7%,#4b3bc3 41%,transparent 87%),
+ radial-gradient(ellipse 56% 76% at 25% 0%,#9592ff 0%,#393ae2 39%,transparent 85%),
+ linear-gradient(125deg,#4175f4,#252060 52%,#100e34)}
+.one h1{left:795px;top:482px;font-size:94px}
+.one h1 b{margin-left:0}
+.cover h1{top:93px;left:112px;font-size:122px}
+.cockpit::before{background:linear-gradient(110deg,#170b4799,#09062e66),var(--paint)}
+.cockpit>div,.cockpit>button{position:absolute}
+.run{top:57px;left:96px;font-size:53px;letter-spacing:-.04em;font-weight:700}
+button{top:54px;color:var(--milk);border:none;border-bottom:3px solid transparent;background:none;padding:8px 0;cursor:pointer;font:640 35px Geist;letter-spacing:-.035em}
+button[aria-pressed=true],button:hover{color:var(--yellow);border-color:currentColor}
+.replay{right:323px}.pilot{right:104px}
+.arm{width:860px;height:475px;left:82px;top:119px;filter:drop-shadow(0 16px 8px #10073e5c)}
+.trace{top:167px;left:966px;width:850px}
+.source,.leftTime,.rightTime,.moment{font:500 28px Mono;color:#c4d4ff}
+.parent{font-size:39px;font-weight:660;letter-spacing:-.03em;margin:19px 0}
+.child,.look{font:500 32px/1.25 Mono;letter-spacing:-.054em;white-space:pre-wrap;margin:14px 0}
+.child{color:var(--yellow);min-height:40px}
+.preview{left:1505px;top:365px}
+.preview canvas{width:308px;border:4px solid var(--milk);border-radius:16px}
+.cockpit .instrument{top:554px}
+.leftTime,.rightTime{top:858px;transform:translateX(-50%);color:var(--milk)}
+.leftTime{left:246px}
+.moment{left:114px;top:945px;color:var(--yellow)}
+.call{left:459px;right:99px;top:920px;font-size:42px;letter-spacing:-.035em;line-height:1.08}
+.machine{filter:drop-shadow(0 18px 15px #10062e6b)}
+.how::before{background:linear-gradient(105deg,#10093296,#1309343f),var(--paint)}
+.lamp{position:absolute;z-index:-1;width:1260px;height:780px;top:30%;left:23%;pointer-events:none;background:radial-gradient(closest-side,#ffebff20,transparent);will-change:transform}
+@media print{.lamp{transform:none!important}}
+.noGPU{left:298px;top:320px;color:var(--yellow)}

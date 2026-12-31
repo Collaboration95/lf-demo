@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- A furnace of individual coral fins blooms between two ice-chrome eyes. One move leaves just one hot blade. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Between Looks · Thermal Bath</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<main>
+  <canvas width="1920" height="1080" role="img"></canvas>
+  <h1></h1>
+  <section id="desk" hidden aria-label="Joint replay and saved trace">
+    <time id="opening"></time><time id="closing"></time>
+    <div id="joint">Joint replay</div>
+    <div id="trace">
+      <svg id="rays" width="80" height="178" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M16 0 C50 0 38 57 80 57" stroke="#d6ceff" />
+        <path id="parentRay" d="M14 14 C48 14 31 111 80 111" stroke="#c4b7ff"/>
+        <path id="branch" d="M9 27 C42 27 19 168 80 168" stroke="#ff7477"/>
+      </svg>
+      <h2></h2>
+      <nav><button id="again">Replay the gap</button><button id="pilot">Final run</button></nav>
+      <div id="clock"></div>
+      <div id="sample"><div id="parent"></div><div id="child"></div></div>
+      <div id="delivery">
+        <div><div id="total"></div><div id="latest"></div></div>
+        <img id="picture" hidden alt="">
+      </div>
+    </div>
+    <aside hidden><div id="checkpoint"></div><div id="call"></div></aside>
+    <div id="outcome" hidden><img alt="Overhead view at the end of the final run"><div></div></div>
+  </section>
+</main>
+<script type="module" src="scene.js"></script>
+</html>

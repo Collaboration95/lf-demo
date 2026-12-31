@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- A contact sheet that advances all twelve films by one frame together. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101011">
+  <title>Themes · Between Looks</title>
+  <link rel="icon" href="../front/eye.svg">
+  <link rel="stylesheet" href="gallery/gallery.css">
+  <script type="module" src="gallery/gallery.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M12 21C8 17.4 2 13.3 2 8.6A5.48 5.48 0 0 1 12 5.5 5.48 5.48 0 0 1 22 8.6C22 13.3 16 17.4 12 21Z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M3 12H21M13 4L21 12 13 20"/>
+    </symbol>
+  </svg>
+  <header>
+    <a id="home" href="../" aria-label="Between Looks home">
+      <img src="../front/eye.svg" width="28" height="28" alt="">Between Looks
+    </a>
+    <a id="back" href="#gap" title="All themes (Esc)" aria-keyshortcuts="Escape" hidden>
+      <svg viewBox="0 0 18 18" fill="currentColor" stroke="none" aria-hidden="true">
+        <path d="M0 0h8v7H0zm10 0h8v7h-8zM0 10h8v7H0zm10 0h8v7h-8z"/>
+      </svg>All themes
+    </a>
+    <nav aria-label="Scene"></nav>
+    <button id="copy" hidden disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="8" y="7" width="13" height="15" rx="2"/>
+        <path d="M15.5 4V3a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h1"/>
+      </svg>
+      <span aria-live="polite">Copy my picks</span><b></b>
+    </button>
+  </header>
+  <main>
+    <section id="sheet" aria-label="All themes"></section>
+    <section id="player" hidden aria-label="Live theme">
+      <div id="screen"></div>
+      <div id="caption">
+        <div id="credit">
+          <h1></h1>
+          <span></span>
+        </div>
+        <a id="deck" hidden><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2L18 10L4 18Z"/></svg>Full deck</a>
+        <div id="worlds" role="group" aria-label="Change theme"></div>
+        <div id="actions">
+          <button id="prev" aria-keyshortcuts="ArrowUp" aria-label="Previous theme" title="Previous theme (↑)"><svg><use href="#arrow"/></svg></button>
+          <button id="next" aria-keyshortcuts="ArrowDown" aria-label="Next theme" title="Next theme (↓)"><svg><use href="#arrow"/></svg></button>
+          <a id="expand" title="Open theme on its own" aria-label="Open theme on its own"><svg><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog>
+    <label for="names">Select and copy your picks</label>
+    <textarea id="names" readonly></textarea>
+    <form method="dialog"><button>Done</button></form>
+  </dialog>
+</body>
+</html>
