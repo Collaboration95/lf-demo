@@ -1,0 +1,34 @@
+{
+  "name": "between-looks",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A real robot hackathon day, replayed into Langfuse, to find the one number that would have saved it.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "up": "node src/setup.mjs && docker compose --env-file .env -f langfuse/compose.yml up -d && node src/ready.mjs",
+    "down": "docker compose --env-file .env -f langfuse/compose.yml down",
+    "replay": "node src/replay.mjs",
+    "score": "node src/score.mjs",
+    "watch": "node src/watch.mjs",
+    "eval": "node src/eval.mjs",
+    "show": "node src/serve.mjs",
+    "demo": "npm run up && npm run replay && npm run score && npm run show",
+    "preflight": "node src/preflight.mjs",
+    "hour-one": "node hour-one/example.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@langfuse/client": "^6.3.0",
+    "@langfuse/core": "^6.3.0",
+    "@langfuse/otel": "^6.3.0",
+    "@langfuse/tracing": "^6.3.0",
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/context-async-hooks": "^3.2.0",
+    "@opentelemetry/sdk-node": "^0.223.3",
+    "@opentelemetry/sdk-trace-base": "^2.12.2",
+    "@opentelemetry/sdk-trace-node": "^2.12.2"
+  }
+}
