@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- Each closing eye becomes the next opening eye as you wind through the day. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080f46">
+  <title>Between Looks</title>
+  <meta name="description" content="How far can a robot arm get between two camera views? Explore one real day, replayed in Langfuse.">
+  <link rel="icon" href="front/eye.svg">
+  <link rel="stylesheet" href="front/front.css">
+  <script type="module" src="front/day.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Between Looks</h1>
+      <p>My robot arm made <strong id="maximum"></strong> moves before its AI saw another picture.</p>
+    </header>
+    <section aria-label="Replay the day">
+      <div id="instrument">
+        <canvas id="machine" aria-hidden="true"></canvas>
+        <span id="refused"></span>
+      </div>
+      <div id="controls">
+        <div id="reading">
+          <div id="run"><span id="label"></span> <span id="time"></span></div>
+          <output id="count" for="rail"></output>
+          <div id="jump">
+            <button id="long">Longest gap</button>
+            <button id="final">Final run</button>
+          </div>
+        </div>
+        <div id="scrubber">
+          <button id="prev" aria-label="Previous interval" title="Previous interval (←)">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M28 16H4L15 5M4 16L15 27"/></svg>
+          </button>
+          <div id="rail" tabindex="0" role="slider" aria-label="Interval in the replay" aria-valuemin="1" aria-describedby="instructions">
+            <canvas id="beats" aria-hidden="true"></canvas>
+          </div>
+          <button id="next" aria-label="Next interval" title="Next interval (→)">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16H28L17 5M28 16L17 27"/></svg>
+          </button>
+        </div>
+        <div id="key">
+          <span id="moves" title="Each fold is a command. A cut marks a refusal."></span>
+          <span id="looks" title="A look means a new picture reached the AI."></span>
+          <span id="instructions">Drag or scroll through the day</span>
+        </div>
+      </div>
+    </section>
+    <div id="links">
+      <nav aria-label="Explore Between Looks">
+        <a href="deck/">Slides</a>
+        <a href="cockpit/">Cockpit</a>
+        <a href="themes/">Themes</a>
+      </nav>
+      <p>One hackathon day, replayed in Langfuse afterwards.</p>
+      <nav aria-label="Source code">
+        <a href="https://github.com/Collaboration95/lf-demo">Code</a>
+        <a href="https://github.com/Collaboration95/physical-ai-hack">Robot project</a>
+      </nav>
+    </div>
+  </main>
+</body>
+</html>
