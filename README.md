@@ -62,7 +62,7 @@ Each run is a session. Each message from me starts a trace. Every model call, sc
 
 Open the worst run and the score, `blind_streak`, sits on the exact move where the gap starts.
 
-![A Langfuse trace, with blind_streak 43 pinned to the first of the 43 moves and "grasp check · holding nothing" just above it](docs/langfuse/gap.png)
+![A Langfuse trace, with blind_streak 43 pinned to the first of the 43 moves and "grasp check · holding nothing" just above it](docs/langfuse/gap-close.png)
 
 **The clue I missed is a few lines above it.** At 12:26:41 the script's own check said the gripper was *holding nothing*, 99% sure. It said so in a terminal I wasn't reading. Five seconds later the model got its last picture. Then 43 moves went by without a new one.
 
@@ -149,7 +149,7 @@ That starts Langfuse on **http://localhost:3100**, replays the day, scores it an
 | `npm run hour-one` | Three real minutes of the day through the file below, and the bell |
 | `npm run eval -- saved` | My six versions of the watcher, side by side in Langfuse Experiments. No model calls |
 | `npm run eval` | The same experiment from scratch: about 950 model calls, and your own numbers |
-| `npm run preflight` | Checks everything the talk touches, before going on stage |
+| `npm run preflight` | Checks what the talk touches, before going on stage |
 | `npm test` | Checks the numbers on this page against the data |
 | `npm run down` | Stops Langfuse and keeps the data |
 
