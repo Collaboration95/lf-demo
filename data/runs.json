@@ -1,0 +1,15 @@
+{
+  "about": "One hackathon day, 20 Dec 2026, Singapore. Eight agent runs on one SO-101 robot arm. The builder's messages are paraphrased. Close-ups of keys and frames with people are left out.",
+  "timezone": "Asia/Singapore",
+  "runs": [
+    { "id": "astra-scripts", "label": "Astra writes scripts", "agent": "GPT-6.3 Astra", "pilot": "script", "blocks_placed": 0, "outcome": "Nothing picked up." },
+    { "id": "opus-scripts", "label": "Opus writes scripts", "agent": "Opus 5.5", "pilot": "script", "blocks_placed": 0, "outcome": "One keychain moved, one block stood upright, nothing stacked." },
+    { "id": "pilot-first", "label": "Astra flies: first block", "agent": "GPT-6.3 Astra", "pilot": "model", "blocks_placed": 1, "outcome": "One block placed at the first grasp." },
+    { "id": "pilot-terra", "label": "Terra tries", "agent": "GPT-6.1 Terra", "pilot": "model", "blocks_placed": 0, "outcome": "Looked, then decided not to move." },
+    { "id": "pilot-bridge", "label": "Astra flies: bridge", "agent": "GPT-6.3 Astra", "pilot": "model", "blocks_placed": 1, "outcome": "One block laid across two others." },
+    { "id": "pilot-tower-1", "label": "Astra flies: first tower", "agent": "GPT-6.3 Astra", "pilot": "model", "blocks_placed": 4, "outcome": "Three floors, seven blocks standing." },
+    { "id": "pilot-tower-2", "label": "Astra flies: second tower", "agent": "GPT-6.3 Astra", "pilot": "model", "blocks_placed": 5, "outcome": "Three floors. A person put one block back after a cable knocked it." },
+    { "id": "pilot-final", "label": "Astra flies: the tower", "agent": "GPT-6.3 Astra", "pilot": "model", "blocks_placed": 11, "outcome": "Eleven blocks standing on six levels." }
+  ],
+  "human_call": { "at": "13:17", "text": "It shouldn't be running scripts. I'm fine if the model is the controller.", "quoted": true }
+}
