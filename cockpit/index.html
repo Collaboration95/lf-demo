@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#191845">
+  <title>Between Looks · Cockpit</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./cockpit.css">
+  <script type="module" src="./cockpit.js"></script>
+</head>
+<body>
+  <main id="stage" aria-label="Robot replay">
+    <div class="studio"></div>
+    <div class="light"></div>
+    <div class="bench"></div>
+    <header>
+      <h1 id="run"></h1>
+      <div class="context"><span id="source">Saved replay</span> · <span id="basis">Joint replay</span> · SGT · <span id="speed"></span></div>
+    </header>
+    <nav aria-label="Replay controls">
+      <button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4Q5 1 8 3L21 11Q22 12 21 13L8 21Q5 23 5 20Z"/></svg>Replay the gap</button>
+      <a id="open" target="_blank" rel="noopener noreferrer" hidden>Open in Langfuse<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5H19V18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <button id="final">Final run</button>
+      <button id="ask" hidden>Ask the watcher</button>
+    </nav>
+    <div class="machine">
+      <canvas id="arm" role="img" aria-label="SO-101 arm posed from recorded joints"></canvas>
+      <div id="bell" aria-hidden="true">
+        <svg class="waves" viewBox="0 0 300 172" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round">
+          <path d="M62 34 Q40 52 39 82 M238 34 Q260 52 261 82"/>
+          <path d="M44 10 Q12 40 10 79 M256 10 Q288 40 290 79" stroke-width="6"/>
+        </svg>
+        <img alt="" src="./bell.svg">
+        <div class="knob"></div>
+        <div class="lamp"></div>
+      </div>
+    </div>
+    <section id="trace" aria-label="Trace">
+      <h2 id="parent"></h2>
+      <div id="rows"></div>
+    </section>
+    <div id="picture" hidden></div>
+    <div id="strip">
+      <canvas id="optics" role="img"></canvas>
+      <time id="left"></time>
+      <time id="right"></time>
+      <div id="alarm" hidden></div>
+    </div>
+    <div id="counter">
+      <b id="count"></b> <span id="unit"></span>
+    </div>
+    <aside id="answer" aria-live="polite" hidden>
+      <div><strong id="who"></strong><span id="when"></span></div>
+      <p id="advice"></p>
+    </aside>
+  </main>
+</body>
+</html>
