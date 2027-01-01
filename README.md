@@ -8,7 +8,7 @@ I gave an AI a robot arm and some blocks. For two hours it wrote Python scripts 
 
 This repo replays that day into **a Langfuse running on your laptop**, finds one number that shows what went wrong, and tests whether anything could have told me sooner.
 
-[**Slides ↗**](https://collaboration95.github.io/lf-demo/deck/) · [**Cockpit ↗**](https://collaboration95.github.io/lf-demo/cockpit/) · [**Twelve themes ↗**](https://collaboration95.github.io/lf-demo/themes/) · [**Five-minute plan**](docs/on-the-day.md)
+[**Slides ↗**](https://collaboration95.github.io/lf-demo/deck/) · [**Cockpit ↗**](https://collaboration95.github.io/lf-demo/cockpit/) · [**Twelve themes ↗**](https://collaboration95.github.io/lf-demo/themes/)
 
 The robot: [**Hill Climb ↗**](https://github.com/Collaboration95/physical-ai-hack), from the Hebbian physical AI hackathon · [**its slides ↗**](https://htmlpreview.github.io/?https://github.com/Collaboration95/physical-ai-hack/blob/main/docs/slides.html)
 
@@ -193,7 +193,6 @@ The slides above are Pocket Bellows. Three more themes have the whole deck, read
 | --- | --- |
 | [`deck/`](deck/) | The slides. Arrow keys to move, **F** for fullscreen, **N** for notes |
 | [`cockpit/`](cockpit/) | The live screen: the arm, the trace and the bellows, driven by Langfuse |
-| [`docs/on-the-day.md`](docs/on-the-day.md) | The five minutes, line by line, and what to do when something breaks |
 | [`src/`](src/) | Setup, replay, scoring, watcher, evals and the local server |
 | [`hour-one/`](hour-one/) | The file to copy into your own project |
 | [`data/`](data/) | The day as 2,842 cleaned events, 347 camera frames and every eval answer |
