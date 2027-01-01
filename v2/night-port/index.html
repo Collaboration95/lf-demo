@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Port</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:Barlow;src:url(BarlowCondensed-ExtraBold.ttf);font-weight:800}
+*{margin:0}body{background:#000;display:grid;place-items:center;height:100dvh;overflow:hidden}
+canvas{display:block;width:min(100vw,177.7778dvh);aspect-ratio:16/9}
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three/three.module.js","three/addons/":"../lib/three/addons/"}}</script>
+</head>
+<body>
+<canvas aria-label="Night Port"></canvas>
+<script type="module" src="./quay.js"></script>
+</body>
+</html>

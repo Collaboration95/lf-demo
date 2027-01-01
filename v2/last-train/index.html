@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Train • Singapore</title>
+<link rel="icon" href="data:,">
+<link rel="preload" as="font" href="./overpass-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Overpass;src:url(./overpass-latin-wght-normal.woff2);font-weight:100 900}
+*{margin:0}
+body{background:#031823;overflow:hidden;display:grid;height:100dvh;place-items:center}
+main{position:relative;width:min(100vw,177.77778vh);aspect-ratio:16/9;overflow:hidden;container-type:inline-size}
+canvas{display:block;width:100%;height:100%}
+h1{position:absolute;top:6%;left:4.9%;color:#fff6df;font:800 5cqw/1.03 Overpass,sans-serif;letter-spacing:-.1cqw;text-shadow:0 .13cqw .7cqw #00142588}
+em,b{color:#ffbb58;font-style:normal;font-weight:inherit}
+main[data-shot="1"] h1 {top:6.4%;font-size:3.7cqw}
+main[data-shot="2"] h1 {top:6.9%;display:flex;align-items:center;gap:1.2cqw;font-size:3.66cqw}
+main[data-shot="2"] b{font-weight:800;font-size:11.3cqw;line-height:.91;letter-spacing:-.19cqw}
+main[data-shot="3"] h1{font-size:3.73cqw;top:4.5%} 
+main[data-shot="6"] h1{font-size:3.71cqw;top:4.2%} 
+main[data-shot="6"]::before, main[data-shot="3"]::before{background:linear-gradient(#001322e8,transparent 22%)}
+main[data-shot="4"] h1{font-size:3.8cqw;top:4.65%}
+main[data-shot="5"] h1{font-size:4.35cqw;top:8%}
+small{display:block;font:700 2.42cqw/1.06 Overpass;letter-spacing:-.04cqw;margin-top:1.77cqw}
+main[data-shot="5"]::before{background:radial-gradient(ellipse 53% 64% at 13% 31%,#001726ef,transparent 95%)}
+main[data-shot="7"] h1{font-size:3.26cqw;top:4.5%}
+main[data-shot="4"]::before,main[data-shot="7"]::before{background:linear-gradient(#082635ec,#0c2136a1 16%,transparent 34%)}
+main[data-shot="8"] h1{font-size:3.97cqw;top:4.63%}
+main[data-shot="8"] small{font-size:2.04cqw;margin-top:1.08cqw}
+main[data-shot="8"]::before{background:linear-gradient(#092432ef,#102434cb 20%,transparent 37%)}
+main[data-shot="9"] h1{top:12%;font-size:4.32cqw;line-height:1.021}
+main[data-shot="9"]::before{background:radial-gradient(ellipse 49% 59% at 17% 18%,#072132eb,#092a3ccc 43%,transparent 92%)}
+main::before{content:"";position:absolute;inset:0;pointer-events:none}
+main[data-shot="1"]::before{background:radial-gradient(ellipse 57% 59% at 7% 21%,#00192688,transparent 83%)}
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three/three.module.js","three/addons/":"../lib/three/addons/"}}</script>
+</head>
+<body>
+<main><canvas></canvas><h1></h1></main>
+<script type="module" src="./ride.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Eight decks</title>
+<style>
+  :root { color-scheme: dark }
+  * { box-sizing: border-box }
+  body { margin: 0; padding: clamp(20px, 4vw, 72px); background: #171714; color: #f6f6f3; font: 500 18px/1.4 ui-sans-serif, -apple-system, "Segoe UI", sans-serif }
+  h1 { margin: 0 0 clamp(20px, 3vw, 44px); font-size: clamp(32px, 4vw, 60px); line-height: 1.05; letter-spacing: -.02em }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: clamp(28px, 3.5vw, 60px) }
+  article > a { display: block; border-radius: 10px; overflow: hidden; outline-offset: 5px }
+  article > a:hover { outline: 3px solid #fbff81 } a:focus-visible { outline: 3px solid #fbff81 }
+  img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #222 }
+  h2 { margin: 16px 0 4px; font-size: 28px; letter-spacing: -.01em }
+  p { margin: 0; color: #cfcfc9 }
+  nav { margin-top: 10px; display: flex; gap: 22px } nav a { color: #fbff81 }
+</style>
+<h1>Eight decks, eight ideas</h1>
+<main></main>
+<script type="module">
+const decks = [
+  ["last-train", "Last Train", "A ride through Singapore at dusk. The train passes 43 markers, still announcing “completed”.", 3, 6],
+  ["night-port", "Night Port", "A giant crane near the venue lowers nothing while its board says COMPLETED.", 3, 6],
+  ["block-597", "Block 597", "A sunny housing block with one window for every robot move that day.", 4, 7],
+  ["departures", "Departures", "An airport board where every column updates except one.", 3, 6],
+  ["heat", "Heat", "The day as a mountain range. Every move on an old picture makes it hotter.", 4, 6],
+  ["pop-up", "Pop-Up Book", "The robot picked up air. Then it filed 43 receipts.", 3, 6],
+  ["red-strip", "Red Strip", "The whole day as one comic page, with one very loud punchline.", 6, 5],
+  ["workbench", "The Table", "My hackathon table, rebuilt in 3D, told in the first person.", 3, 5],
+];
+document.querySelector("main").innerHTML = decks.map(([slug, name, line, replay, how]) => `<article>
+  <a href="${slug}/"><img src="stills/${slug}.webp" alt="${name}, one slide" loading="lazy"></a>
+  <h2>${name}</h2><p>${line}</p>
+  <nav><a href="${slug}/">Open the deck</a><a href="${slug}/#${replay}">The replay</a><a href="${slug}/#${how}">How it works</a></nav></article>`).join("");
+</script>
+</html>
