@@ -1,4 +1,4 @@
-// Serves the slides, the cockpit and the themes, and answers two questions live from your local Langfuse.
+// Serves the slides and the cockpit, and answers two questions live from your local Langfuse.
 //
 //   GET /api/live                          what Langfuse says about the day right now, with deep links
 //   GET /api/watch?at=12:28&version=one    run the watcher at that moment (a few seconds)
@@ -14,7 +14,7 @@ import { watch } from "./watch.mjs";
 import { VERSIONS } from "./prompts.mjs";
 
 const PORT = Number(process.env.PORT ?? 4300), project = `${BASE}/project/${PROJECT}`;
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".jsonl": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".woff2": "font/woff2", ".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8", ".bin": "application/octet-stream" };
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".jsonl": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".woff2": "font/woff2", ".ttf": "font/ttf", ".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8", ".bin": "application/octet-stream" };
 const open = (o) => `${project}/traces/${o.traceId}?observation=${o.id}`;
 const range = `dateRange=${at("10:00")}-${at("17:00")}`;
 
@@ -64,4 +64,4 @@ createServer(async (req, res) => {
     }
     send(200, await readFile(file), types[path.extname(file)] ?? types[".bin"]);
   } catch { send(404, "Not found", types[".txt"]); }
-}).listen(PORT, "127.0.0.1", () => console.log(`Slides   http://localhost:${PORT}/deck/\nCockpit  http://localhost:${PORT}/cockpit/\nThemes   http://localhost:${PORT}/themes/`));
+}).listen(PORT, "127.0.0.1", () => console.log(`Slides   http://localhost:${PORT}/v2/red-strip/\nCockpit  http://localhost:${PORT}/cockpit/`));

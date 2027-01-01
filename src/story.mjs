@@ -1,4 +1,4 @@
-// Writes shared/story.json: the small slice of the day that the slides, the cockpit and the themes draw from.
+// Writes shared/story.json: the small slice of the day that the slides and the cockpit draw from.
 // Every number in it is computed here from data/. Nothing is typed in by hand.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";

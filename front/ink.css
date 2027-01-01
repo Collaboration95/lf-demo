@@ -1,0 +1,29 @@
+@font-face{font-family:Bangers;src:url(../v2/red-strip/Bangers.ttf);font-display:swap}
+@font-face{font-family:Barlow;src:url(../v2/red-strip/BarlowSemiCondensed-BoldItalic.woff2);font-style:italic;font-weight:700;font-display:swap}
+:root {
+  --red:#ff291c;
+  --ink:#0e0b0e;
+  --paper:#fffbed;
+  --acid:#ffed32;
+  --mono:Menlo,Consolas,monospace;
+  background:var(--ink);
+  color:var(--paper);
+  font:italic 700 18px/1.12 Barlow,sans-serif;
+  font-synthesis:none;
+}
+* {box-sizing:border-box}
+body {max-width:1920px;margin:auto;container-type:inline-size}
+h1,h2,p,figure {margin:0;font:inherit}
+strong {font:normal 400 1em/1 Bangers,Impact,sans-serif}
+a {color:inherit;text-underline-offset:.2em}
+a:hover {color:var(--acid)}
+a:focus-visible,button:focus-visible,input:focus-visible {
+  outline:3px solid var(--paper);
+  outline-offset:3px;
+  box-shadow:0 0 0 8px var(--ink);
+  z-index:5;
+}
+img,canvas,svg {display:block}
+::selection {color:var(--ink);background:var(--acid)}
+footer {display:flex;gap:6cqw;justify-content:center;font-size:clamp(18px,1.6cqw,32px);padding:1.4cqw 0}
+footer a {display:flex;align-items:center;min-height:48px}

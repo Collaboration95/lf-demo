@@ -38,7 +38,7 @@ await check("Experiments", async () => {
   need(answers.length >= 540, `${answers.length} of 540 watcher answers from the last 60 days`);
   return `${answers.length} watcher answers`;
 }, "npm run eval -- saved");
-await check("Slides and cockpit", async () => { for (const p of ["/deck/", "/cockpit/", "/api/live"]) await page(LOCAL + p); return LOCAL; }, "In a second terminal: npm run show");
+await check("Slides and cockpit", async () => { for (const p of ["/v2/red-strip/", "/cockpit/", "/api/live"]) await page(LOCAL + p); return LOCAL; }, "In a second terminal: npm run show");
 await check("Backup pictures", async () => { const lost = ["sessions", "gap", "check", "tower", "experiments"].filter((n) => !existsSync(path.join(root, `docs/langfuse/${n}.png`))); need(!lost.length, `missing ${lost.join(", ")}`); return "docs/langfuse/"; }, "git checkout docs/langfuse");
 await check("Live watcher (needs internet)", async () => { const r = await watch("12:20", { rows }); return `answered in ${(r.ms / 1000).toFixed(1)} s. "${r.answer.next_step}"`; }, "Skip the live call and use the saved run. The talk does not depend on it.");
 
@@ -47,7 +47,7 @@ const opus = rows.filter((o) => o.sessionId === "opus-scripts"), gap = scorecard
 const tower = rows.filter((o) => o.sessionId === "pilot-final" && o.kind === "look" && String(o.output).includes("langfuseMedia") && o.end < at("15:03:15")).at(-1);
 const watcher = (hhmm) => { const o = answers.find((x) => x.metadata.version === "one" && String(x.input).includes(`It is ${hhmm}.`)); return o && link({ ...o, id: o.parentObservationId ?? o.id }); };
 const tabs = [
-  ["Slides", `${LOCAL}/deck/`],
+  ["Slides", `${LOCAL}/v2/red-strip/`],
   ["Cockpit", `${LOCAL}/cockpit/`],
   ["The 43 moves", link(opus.find((o) => o.id === gap?.first))],
   ["The clue", link(opus.findLast((o) => o.kind === "judge" && o.end < gap?.from))],

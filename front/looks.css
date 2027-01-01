@@ -1,0 +1,38 @@
+main {padding:2cqw 4cqw 4cqw;overflow:hidden}
+nav a {display:inline-flex;align-items:center;min-height:44px;font-size:clamp(18px,1.65cqw,30px)}
+h1 {font-size:4cqw;margin:3cqw 0 .4cqw .4cqw;transform:rotate(-3deg);width:fit-content}
+.feature,section a {text-decoration:none;display:flex;position:relative;align-items:center}
+.feature {font-size:2.5cqw;min-height:21cqw;margin-bottom:5cqw}
+.feature strong {display:block;transform:rotate(-4deg);font-size:4.18em;color:var(--acid);margin-bottom:.16em}
+.feature span {position:relative;z-index:1}
+.feature::before {content:"";position:absolute;background:radial-gradient(var(--ink) 30%,transparent 34%) 0 0/1cqw 1cqw var(--red);inset:-37% -6% -15% 33%;clip-path:polygon(19% 9%,100% 0,100% 97%,0 100%)}
+.feature img {position:absolute;right:1%;width:51%;transform:rotate(-2deg);border:.6cqw solid var(--paper);box-shadow:0 0 0 .5cqw var(--ink),-.7cqw 1cqw var(--ink)}
+section {display:flex;gap:1.4cqw}
+section a {width:100%;min-width:0;flex-direction:column;align-items:flex-start}
+section img {width:100%;aspect-ratio:16/9;object-fit:cover}
+section strong {padding:.13em .52em .21em .36em;margin:-.12em 0 0 .27em;transform:rotate(-3deg);font-size:3.3cqw;color:var(--ink);background:var(--paper);clip-path:polygon(0 0,100% 5%,94% 100%,0 94%)}
+section strong::after,.first a::after {content:"";display:inline-block;background:currentColor;width:.8em;height:.55em;margin-left:.3em;clip-path:polygon(0 38%,53% 35%,47% 0,100% 48%,45% 100%,53% 63%,0 69%)}
+section a:hover strong,.feature:hover strong {background:var(--acid);color:var(--ink)}
+.feature:hover strong {background:none;color:var(--paper)}
+section a:nth-child(2) strong {transform:rotate(2deg)}
+h2 {font-size:clamp(24px,2.6cqw,48px);margin:3.8cqw 0 1.8cqw}
+.first a {flex-direction:row;align-items:center;font-size:clamp(20px,2cqw,38px);white-space:nowrap}
+.first span {height:5cqw;width:40%;position:relative;overflow:hidden;clip-path:polygon(0 0,100% 0,85% 100%,0 100%);margin-right:.4em}
+/* Small crops of the older slides keep the former motif out of the strip. */
+.first img {position:absolute;width:256%;right:0;bottom:0}
+.first a:nth-child(2) img {width:227%;right:0;bottom:0}
+.first a:nth-child(3) img {width:395%;right:auto;left:0;top:0}
+@media(max-width:759px) {
+  main {padding:3cqw 6cqw 7cqw}
+  h1 {font-size:7cqw;margin-top:4cqw}
+  .feature {flex-direction:column;align-items:start;font-size:5.6cqw;margin:1cqw 0 12cqw}
+  .feature strong {font-size:3.45em}
+  .feature img {position:relative;width:98%;margin:6cqw 0 0 1cqw;border-width:1cqw}
+  .feature::before {inset:35% -8% -8% -8%;clip-path:polygon(0 8%,100% 0,100% 93%,0 100%)}
+  section {flex-direction:column;gap:6cqw}
+  section strong {font-size:9cqw}
+  h2 {margin:10cqw 0 6cqw;font-size:7cqw}
+  .first {gap:2cqw}
+  .first a {font-size:6cqw}
+  .first span {height:15cqw}
+}

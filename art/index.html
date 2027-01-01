@@ -1,0 +1,319 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Red Strip • README</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Bangers;src:url(../v2/red-strip/Bangers.ttf)}
+@font-face{font-family:Letter;src:url(../v2/red-strip/BarlowSemiCondensed-BoldItalic.woff2)}
+body{margin:0;background:#0e0b0e}main{display:none}canvas{display:block;max-width:100%}
+</style>
+<script type="importmap">{"imports":{"three":"../v2/lib/three/three.module.js","deck/":"../v2/red-strip/"}}</script>
+<main></main><canvas id="page"></canvas>
+<script type="module">
+import * as T from 'three';
+import {panel,corners,clip,rect,local,dots,blade,burst,impact,word,speak,mono,path,line,red,acid,black,white} from 'deck/pen.js';
+import {prepareRobot,renderer,printPoses,engrave} from 'deck/press.js';
+import {sound} from 'deck/strip.js';
+import {silence} from 'deck/opening.js';
+import {machine} from 'deck/machine.js';
+import copy from 'deck/copy.js';
+import story from '../shared/story.json' with {type:'json'};
+
+const {gap,runs}=story, empty=runs.find(r=>r.id===gap.run).blocks_placed;
+const name=location.search.slice(1)||'social';
+const canvas=document.querySelector('#page'),c=canvas.getContext('2d',{alpha:false});
+function paper(w,h,color=black){
+  canvas.width=w; canvas.height=h; c.lineJoin='round'; rect(c,0,0,w,h,color);
+}
+async function picture(url){
+  const img=new Image(); img.src=url; await img.decode(); return img;
+}
+await Promise.all(['Bangers','Letter'].map(font=>document.fonts.load('100px '+font)));
+
+// Read the press's ink layer before the projection adds grain to the paper.
+function ink(arm,w,h,view,hero=1){
+  const p=panel(gap.items[0],corners(0,0,w,h),view,hero);
+  const scan=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+  scan.density=1;
+  const art=engrave(printPoses(arm,[p],scan),[p],true);
+  const stamp=new OffscreenCanvas(w,h),ctx=stamp.getContext('2d'),pixels=ctx.createImageData(w,h);
+  const bytes=new Uint8Array(pixels.data.buffer);
+  return (record,x,y,width=w,height=h)=>{
+    p.record=record; printPoses(arm,[p],scan); art.reprint();
+    renderer.readRenderTargetPixels(art,0,0,w,h,bytes);
+    ctx.putImageData(pixels,0,0);
+    local(c,x,y+height,0,()=>c.drawImage(stamp,0,0,width,height),1,-1);
+  };
+}
+function title(x,y,k){
+  local(c,x,y,-.067,()=>{
+    for(const [i,text] of [gap.moves+' moves.',empty+' blocks.'].entries()){
+      word(c,text,-6,i*170+13,638,151,black,14);
+      word(c,text,0,i*170,638,151,i?acid:white,10);
+    }
+  },k);
+}
+function social(){
+  paper(1280,640,red);
+  dots(c,0,0,1280,640,14,black,(u,v)=>.42-.31*u-.15*v);
+  burst(c,840,293,400,104,1050,black,20,93);
+  burst(c,840,293,448,44,1050,white,321,49);
+  path(c,'M558 0H1280V640H432Z',black);
+  local(c,478,-428,0,()=>silence(c),1.008);
+  title(355,205,1.014);
+  local(c,339,506,-.038,()=>{
+    path(c,'M-383 -64L331 -75 293 82 -368 70Z',white,black,10);
+    speak(c,'What Langfuse showed me',-4,-5,575,39);
+    speak(c,'about my robot arm.',-12,51,520,39);
+  });
+}
+async function cover(){
+  paper(1280,640);
+  const arm=await prepareRobot();
+  const move=ink(arm,805,640,{az:.244,el:.235,anchor:[-.18,.155,0],scale:1310,cx:.56,cy:.53,bank:.04});
+  const close=ink(arm,725,640,{az:-.54,el:-.37,scale:4490,cx:.56,cy:.71,tip:1,bank:-.17});
+  const n=gap.items.length;
+  if(n!==gap.completed||n!==gap.moves)throw Error('Unexpected move count');
+  const last=n+4, total=last+25;
+  const first=new OffscreenCanvas(1280,640);
+  window.framesCount=total;
+  window.draw=i=>{
+    const at=Math.max(0,Math.min(n-1,i-2)),record=gap.items[at],end=i-last;
+    rect(c,0,0,1280,640,black);
+    if(end<0){
+      clip(c,[[610,0],[1280,0],[1280,640],[459,640]],red,()=>{
+        dots(c,450,0,845,650,14,black,(u,v)=>.34-.29*v-.14*(1-u));
+        burst(c,875,361,326,106,909,black,44,64);
+        burst(c,875,361,362,40,909,white,55,37);
+        path(c,'M420 615L1360 530V770H431Z',white,black,10);
+        path(c,'M819 611L1173 535 1280 558 1021 607Z',black);
+        move(record,475,0);
+      });
+      const beat=(at+1)%7, k=[.79,.73,.71,.70,.66,.54,.37][beat]+(i<2?(2-i)*.022:i>n+1?(i-n-1)*.023:0);
+      local(c,373,174,[-.06,.01,-.07][Math.floor(at/7)%3],()=>{
+        c.translate(-1371,-225);sound(c,record.state+'!');
+      },k);
+      local(c,260,489,-.054,()=>{
+        word(c,at+1,0,0,389,186,white);
+        speak(c,at?'moves':'move',0,93,360,59,acid);
+      });
+    }else{
+      clip(c,[[692,0],[1280,0],[1280,640],[555,640]],red,()=>{
+        dots(c,550,0,740,650,15,black,(u,v)=>.48*Math.hypot(u-.5,v-.72));
+        const zoom=1+Math.min(20,end)*.0025;
+        close(gap.items.at(-1),555-405*(zoom-1),-445*(zoom-1),725*zoom,640*zoom);
+        impact(c,776,460,.87+.08*Math.cos(end*.5));
+        impact(c,1040,411,.95+.08*Math.cos(end*.5),Math.PI);
+      });
+      title(337,303,end===0?.97:.92);
+    }
+    // The diagonal gutter wipes across the splice in the loop.
+    if(i===0)first.getContext('2d').drawImage(canvas,0,0);
+    if(i>=total-4){
+      const x=(total-i-1)*298+116;
+      clip(c,[[x,0],[1280,0],[1280,640],[x-160,640]],black,()=>c.drawImage(first,0,0));
+      blade(c,x,0,x-160,640,58,black);
+      blade(c,x,0,x-160,640,27,acid);
+    }
+  };
+  window.draw(0);
+}
+// Each strip starts and ends with a print. The first source image isn't in the archive.
+async function photo(record,x,y,w,angle){
+  const frame=record.frames?.find(f=>f.camera==='overhead');
+  const img=frame&&await picture('../'+frame.src);
+  local(c,x,y,angle,()=>{
+    const h=(w-28)*.75;
+    rect(c,-w/2-6,-h/2-20,w+18,h+112,black);
+    rect(c,-w/2,-h/2-14,w,h+96,white);
+    if(img)c.drawImage(img,0,0,396,297,-w/2+14,-h/2,w-28,h);
+    else{
+      rect(c,-w/2+14,-h/2,w-28,h,black);
+      speak(c,'Photo',0,27,w-60,65,white);
+    }
+    mono(c,record.time,0,h/2+62,68,black,'center',w-22);
+    path(c,'M-79 '+(-h/2-48)+'l153 12 -6 53 -153 -11Z',acid,black,6);
+  });
+}
+async function moves(){
+  paper(1920,1880);
+  const arm=await prepareRobot();
+  const pose=ink(arm,336,272,{az:-.42,el:-.24,zoom:.90,cx:.5,cy:.5},0);
+  const last=runs.at(-1);
+  const start=story.final.items.findIndex(m=>m.why?.startsWith('Release centered green'))-1;
+  const chain=story.final.items.slice(start,start+5);
+  if(chain.map(m=>m.kind).join()!=='look,move,look,move,look')throw Error('Final sequence changed');
+  function strip(y,who,how){
+    local(c,0,y,-.018,()=>{
+      path(c,'M-10 28H837L779 175H-20Z',red);
+      dots(c,0,34,805,135,17,black,u=>.26*u);
+      path(c,'M-10 28H774L727 175H-20Z',acid,black,10);
+      speak(c,who,366,130,684,66);
+      speak(c,how,1377,129,1012,66,white);
+    });
+  }
+  strip(24,'A script drove the arm',gap.moves+' moves before the next photo');
+  strip(1182,'The model drove the arm',last.worst+' move, then a new photo');
+  // Leave two rows by three columns at either end for the prints.
+  for(let i=0;i<gap.items.length;i++){
+    const index=i+(i<8?3:i<35?6:9),row=Math.floor(index/11),col=index%11;
+    const x=33+col*170,y=245+row*180;
+    rect(c,x,y,158,168,white);
+    pose(gap.items[i],x+1,y+14,156,137);
+  }
+  await photo(gap.open,273,365,351,-.047);
+  await photo(gap.close,1640,943,351,.048);
+  for(const [i,r] of chain.entries()){
+    const x=216+i*371;
+    if(i%2){
+      path(c,'M'+(x-170)+' 1460l345 -19 -30 322 -323 5Z',acid);
+      pose(r,x-166,1461,333,277);
+    }else await photo(r,x,1586,365,i===2?.024:-.028);
+  }
+}
+
+function mark(symbol,x,y,k=1){
+  local(c,x,y,0,()=>{
+    if(symbol==='o')path(c,'M-14 -12L14 -13 13 12 -14 14Z',white);
+    else if(symbol==='|')path(c,'M-5 -20L12 -22 4 20 -12 21Z',acid);
+    else if(symbol==='x')path(c,'M-15 -11L-7 -18 0 -7 10 -19 16 -12 7 0 15 12 6 19 0 7 -10 19 -16 11 -7 0Z',red);
+    else throw Error('Unknown event');
+  },k);
+}
+function day(){
+  const cols=40, step=53;
+  const height=r=>172+step*Math.ceil(r.beat.length/cols);
+  const h=565+runs.reduce((sum,r)=>sum+height(r),0);
+  paper(1920,h);
+  const {moves,looks}=story.totals;
+  const beats=runs.map(r=>r.beat).join('');
+  if(beats.length!==moves+looks||beats.split('o').length-1!==looks)throw Error('Unexpected event count');
+  mark('|',155,94,2);speak(c,'Move',347,122,287,74,white);
+  mark('x',650,94,2);speak(c,'Refused move',1006,122,575,74,white);
+  mark('o',1467,94,2);speak(c,'Photo',1664,122,301,74,white);
+  let y=188;
+  for(const [i,r] of runs.entries()){
+    if(runs[i-1]?.pilot!==r.pilot){
+      const slant=r.pilot==='script'?.014:-.014;
+      local(c,960,y+84,slant,()=>{
+        c.save();c.beginPath();c.rect(-980,-71,1960,142);c.clip();rect(c,-980,-71,1960,142,red);
+        dots(c,-960,-71,1940,142,19,black,u=>.39*Math.abs(u*2-1));
+        burst(c,40,0,330,41,1320,black,53,78);c.restore();
+        path(c,'M-642 -68L663 -72 588 71 -702 68Z',acid,black,11);
+        word(c,r.pilot==='script'?'Scripts drove the arm':'The model drove the arm',-14,42,1192,88);
+      });
+      y+=176;
+    }
+    const blocks=r.blocks_placed;
+    local(c,0,y,0,()=>{
+      blade(c,0,0,1906,6,12,white);
+      mono(c,r.from,58,98,75,white);
+      const agent=r.agent.split(' ').find(s=>/^[A-Z][a-z]+$/.test(s));
+      const driver=r.scripts?agent+'’s scripts':agent;
+      c.font='90px Letter';c.fillStyle=white;c.fillText(driver,348,99);
+      const result=blocks+(blocks===1?' block':' blocks');
+      word(c,result,1587,115,539,85,blocks?acid:white);
+      for(const [j,symbol] of [...r.beat].entries())mark(symbol,76+j%cols*36,179+Math.floor(j/cols)*step);
+      // A pile is a tally of blocks placed in this run, independent of tower height.
+      for(let j=0;j<blocks;j++){
+        local(c,1691+(j%2?7:-7),height(r)-55-j*31,-.065,()=>{
+          path(c,'M-118 3L-67 -16 120 -16 120 12 76 31 -118 29Z',red,black,7);
+          path(c,'M-118 3L-67 -16 120 -16 76 4Z',j===blocks-1?acid:white,black,6);
+          path(c,'M-118 3L76 4 76 30 -118 29Z',white,black,5);
+          blade(c,65,10,-68,16,4,red);
+        });
+      }
+    });
+    y+=height(r);
+  }
+}
+function evaluation(){
+  const {table,calls,tries}=story.eval;
+  const labels={
+    chat:['Chat and robot log'], trace:['Full trace'], scores:['Trace + every score'],
+    meaning:['Trace + every score','+ what they mean'],
+    one:['Trace + one number','+ what it means'],
+    definition:['Trace + what good','looks like, no number']
+  };
+  paper(1920,2040,red);
+  dots(c,0,0,1920,2040,19,black,(u,v)=>.37*Math.abs(2*u-1));
+  burst(c,1116,247,341,117,1587,black,745,114);
+  path(c,'M-26 100L78 -4H1850L1780 48 1950 77 1841 146 37 158Z',black);
+  speak(c,'I changed what the AI watcher saw.',934,111,1550,78,white);
+  word(c,'Right calls out of '+table[0].of,947,302,1623,128,acid,14);
+  path(c,'M-30 413L1910 337 1812 1967 -10 2004Z',black);
+  blade(c,0,416,1730,345,15,white);
+  for(const [i,{version,right,of}] of table.entries()){
+    const samples=calls.filter(m=>m.version===version&&m.at<story.human_call.at);
+    if(samples.length!==of||samples.filter(m=>m.right).length!==right)throw Error('Experiment changed');
+    const best=version==='definition',ink=best?acid:white;
+    const y=558+i*260;
+    if(i)blade(c,0,y-133,1794,y-145,best?18:9,best?acid:red);
+    const lines=labels[version];
+    lines.forEach((label,j)=>speak(c,label,457,y+29+(j-(lines.length-1)/2)*93,835,70,ink));
+    // A column is one moment. Its five bubbles are the watcher's five replies.
+    samples.forEach((m,j)=>local(c,949+Math.floor(j/tries)*46,y-87+j%tries*42,Math.sin(j*531)*.076,()=>{
+      const d='M-18 0Q-19 -16 0 -15Q20 -15 18 1Q17 10 5 11L14 19 -6 12Q-19 12 -18 0Z';
+      if(m.right)path(c,d,ink);
+      else line(c,d,white,3.8);
+    }));
+    word(c,right,1641,y+75,267,161,ink);
+  }
+}
+
+// Re-letter the desktop machine around a laptop. Keep its original drum,
+// counter, printer and test sheets at print resolution.
+async function how(){
+  paper(1920,2540,red);
+  const logo=await picture('../v2/red-strip/langfuse-icon.svg'),text=copy[5];
+  const {group}=machine({story,gap,text,logo});
+  const [, ,feeds,,counter,printer,test]=group.children;
+  function paste(layer,x,y,k,sourceWidth){
+    const sheet=layer.material.uniforms.plate.value.image;
+    const w=sourceWidth||sheet.width/2,h=sheet.height/2;
+    c.drawImage(sheet,0,0,w*2,h*2,x,y,w*k,h*k);
+  }
+  dots(c,0,0,1920,2071,21,black,(u,v)=>.39-.48*v-.11*u);
+  path(c,'M-20 1330L1948 900V2590H-20Z',black);
+  for(let j=0;j<22;j++)blade(c,0,1230+j*7,345+Math.sin(52*j)*156,1250+j*3,7,black);
+  path(c,'M-62 -23Q52 39 164 43C529 5 1722 -35 1816 95C1941 269 93 302 86 132Q84 112 101 94Q24 53 -62 -23Z',white,black,15);
+  speak(c,'After the hackathon, I replayed my logs.',956,155,1554,75);
+  paste(feeds,9,191,1.78);
+  path(c,'M971 712L1030 708 1012 639 1130 743 1007 850 1030 783 971 787Z',acid,black,14);
+  // The trace goes out, and the score returns on a separate path.
+  path(c,'M1253 893Q1258 1093 982 1190L971 1119 832 1301 1063 1313 1017 1257Q1367 1120 1364 889Z',white,black,14);
+  path(c,'M747 1609Q1526 1582 1521 1137L1610 1151 1504 986 1327 1164 1410 1139Q1397 1456 734 1497Z',acid,black,15);
+  local(c,1154,1147,-.47,()=>{
+    path(c,'M-116 -62H130L116 54H-131Z',white,black,10);
+    speak(c,'Trace',0,22,189,51);
+  });
+  local(c,1147,1485,-.29,()=>{
+    path(c,'M-156 -67H168L154 58H-173Z',acid,black,10);
+    speak(c,'Score',0,25,258,59);
+  });
+  path(c,'M1739 892L1749 1495 1825 1472 1702 1635 1562 1487 1640 1498 1621 895Z',white,black,15);
+  // Laptop screen and keyboard.
+  path(c,'M1143 878L1151 347 1184 311H1833L1871 347 1860 871 1910 922 1891 964 1109 977 1082 933Z',red,black,17);
+  path(c,'M1179 351H1835L1828 853H1175Z',white,black,13);
+  c.drawImage(logo,1216,400,152,152);
+  speak(c,'Langfuse',1579,510,408,77);
+  speak(c,'in Docker',1500,657,532,88);
+  speak(c,'on my laptop',1500,785,574,73);
+  path(c,'M1146 874L1861 866 1913 928 1085 939Z',white,black,13);
+  for(let j=0;j<16;j++)blade(c,1198+40*j,916,1226+37*j,881,19,black);
+  paste(counter,14,1199,1.67);
+  paste(printer,875,1550,1.47);
+  c.translate(0,201);
+  path(c,'M-24 1570L925 1550 857 2380 -28 2380Z',red);
+  dots(c,0,1590,842,628,20,black,(u,v)=>.28-.23*v);
+  path(c,'M-16 1609L865 1583 823 1893 -19 1948Z',black);
+  speak(c,'Langfuse',414,1729,704,99,white);
+  speak(c,'Experiments',412,1852,742,91,acid);
+  paste(test,58,1850,1.44,292);
+  path(c,'M513 1954L1008 1935 971 2244 478 2264Z',black);
+  speak(c,'I compared',740,2062,405,63,white);
+  speak(c,'the inputs.',732,2184,410,64,white);
+}
+await ({cover,social,moves,day,eval:evaluation,'how-it-works':how})[name]();
+window.ready=true;
+</script>

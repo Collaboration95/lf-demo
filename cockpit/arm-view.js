@@ -1,73 +1,92 @@
-import * as T from '../shared/three.module.min.js';
-import {loadArm} from '../shared/arm.js';
+import * as T from 'three';
+import {renderer,prepareRobot,printPoses,engrave,panelMaterial,W,H} from '../v2/red-strip/press.js';
+import {plate,panel,corners,burst,blade,dots,path,red,black,white} from '../v2/red-strip/pen.js';
 
-// A fixed orthographic camera. One drawing unit is one metre in the joint file.
-export async function makeArm(canvas) {
-  const gl = canvas.getContext('webgl2', {alpha:true, antialias:true, premultipliedAlpha:true});
-  if (!gl) return null;
-  const renderer = new T.WebGLRenderer({canvas, context:gl, alpha:true, antialias:true});
-  renderer.setSize(1260,750,false);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
-  const scene = new T.Scene();
-  const arm = await loadArm(T, {
-    shell:0xffed79, servo:0x25203d, finger:0xff4641,
-    material(color, role) {
-      return new T.MeshStandardMaterial({
-        color, roughness:role==='servo' ? .39 : .28,
-        metalness:role==='servo' ? .52 : .17
-      });
-    }
+const w=1024,h=660;
+function backdrop() {
+  const bg=plate(), c=bg.ctx;
+  c.fillStyle=red;
+  c.fillRect(0,0,w,h);
+  dots(c,0,0,w,h,13,black,(u,v)=>.41*Math.hypot(u-.34,v-.6)-.04);
+  burst(c,365,378,285,110,1100,black,22,74);
+  burst(c,365,378,318,35,1060,white,410,47);
+  path(c,'M-5 549L1033 491V665H-5Z',white,black,11);
+  dots(c,0,561,w,110,10,red,(_,v)=>.31*v);
+  path(c,'M412 581L665 533 1021 525 966 541 1020 551 460 601 549 573Z',black);
+  for(let j=0;j<21;j++)blade(c,1014,540+j*2,640+130*Math.sin(j*3),603+j,6,black);
+  return bg;
+}
+
+// One packed print of the measured poses for both strips. Use the same
+// normal/depth pass as the large arm, with solid ink at thumbnail scale.
+function contactSheet(arm,poses) {
+  const cols=16,tw=120,th=90,panels=[];
+  const tiles=new Map();
+  for(const [event,record] of poses) {
+    if(event.kind!=='move' || event.state!=='completed' || !record)continue;
+    const x=panels.length%cols*tw,y=Math.floor(panels.length/cols)*th;
+    panels.push(panel(record,corners(x,y,tw,th),{az:.24,el:.19,zoom:.88,cx:.5,cy:.5},0));
+    tiles.set(event.id,{x,y});
+  }
+  const art=engrave(printPoses(arm,panels),panels);
+  const scene=new T.Scene();
+  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+    uniforms:{sheet:{value:art.texture}},
+    vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:'varying vec2 v;uniform sampler2D sheet;void main(){vec4 s=texture2D(sheet,v);gl_FragColor=vec4(s.rgb+vec3(1.,.984,.929)*(1.-s.a),1.);}'
+  }));
+  scene.add(quad);
+  renderer.setSize(W,H,false);
+  renderer.render(scene,new T.OrthographicCamera());
+  const sheet=document.createElement('canvas');
+  sheet.width=W;sheet.height=H;
+  sheet.getContext('2d').drawImage(renderer.domElement,0,0);
+  art.dispose();quad.material.dispose();quad.geometry.dispose();
+  return (c,id)=>{
+    const src=tiles.get(id);
+    if(src)c.drawImage(sheet,src.x,src.y,tw,th,0,0,c.canvas.width,c.canvas.height);
+  };
+}
+
+export async function makeArm(container,poses) {
+  const arm=await prepareRobot();
+  const stamp=contactSheet(arm,poses);
+  const p=panel(poses[0][1],corners(0,0,w,h),{
+    anchor:[-.155,.143,0],scale:1610,cx:.55,cy:.465,az:.30,el:.19,bank:.047
   });
-  scene.add(arm.group);
-
-  // Sharp rectangular reflections on the moulded edges and black servos.
-  const w=512,h=256;
-  const pixels=new Float32Array(w*h*4);
-  for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
-    const u=x/w, v=y/h;
-    const key=u>.64 && u<.88 && v>.58 && v<.82 ? 5 : 0;
-    const edge=u>.14 && u<.19 && v>.42 && v<.78 ? 8 : 0;
-    const rim=u>.39 && u<.52 && v>.47 && v<.56 ? 3 : 0;
-    pixels.set([key+edge*.6+rim, key+edge*.78+rim*.27, key+edge+rim*.21, 1],(y*w+x)*4);
-  }
-  const map=new T.DataTexture(pixels,w,h,T.RGBAFormat,T.FloatType);
-  map.mapping=T.EquirectangularReflectionMapping;
-  map.needsUpdate=true;
-  scene.environment=map;
-  for (const m of Object.values(arm.materials)) m.envMapIntensity=.16;
-  const camera = new T.OrthographicCamera(-.453,.147,.318,-.048,.01,4);
-  camera.position.set(-.32,.135,1);
-  camera.lookAt(0,0,0);
-  function softbox(color, power, x,y,z) {
-    const light = new T.DirectionalLight(color,power);
-    light.position.set(x,y,z);
-    scene.add(light);
-    return light;
-  }
-  scene.add(new T.HemisphereLight(0xeeeaff,0x6654ae,.68));
-  const key = softbox(0xfff9db,2.12,-.64,1,.51);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024,1024);
-  Object.assign(key.shadow.camera, {left:-.52,right:.27,top:.45,bottom:-.26,near:.1,far:3});
-  key.shadow.normalBias=.0007;
-  key.shadow.bias=-.00015;
-  softbox(0xb6dbff,.76,.6,.4,.8);
-  softbox(0x6cc7ff,5.5,.4,.35,-.8);
-  softbox(0xff5a4b,1.9,-.58,-.6,.05);
-  const floor = new T.Mesh(new T.PlaneGeometry(2,2),new T.ShadowMaterial({opacity:.27,color:0x060325}));
-  floor.rotation.x=-Math.PI/2;
-  floor.position.y=-.001;
-  floor.receiveShadow=true;
-  scene.add(floor);
-  let last;
-  function render(event) {
-    // Missing jaw samples hold the previous measured jaw, never the wrist angle.
-    if (!event || event===last) return;
-    last=event;
-    arm.pose(event.joints,event.jaw);
+  const density=1.35;
+  const scan=new T.WebGLRenderTarget(Math.round(w*density),Math.round(h*density),{
+    type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter
+  });
+  scan.density=density;
+  const art=engrave(printPoses(arm,[p],scan),[p],true);
+  const bg=backdrop();
+  const mat=panelMaterial(p,art,bg.map,new T.Vector2());
+  // The cockpit occupies a single panel, so map the deck's page coordinates
+  // into the smaller sheet of paper and skip the slide camera.
+  mat.vertexShader=`
+    varying vec2 pos;
+    void main(){
+      pos=vec2(uv.x*${w/W},1.-(1.-uv.y)*${h/H});
+      gl_Position=vec4(position.xy,0.,1.);
+    }`;
+  const scene=new T.Scene(),camera=new T.OrthographicCamera();
+  scene.add(new T.Mesh(new T.PlaneGeometry(2,2),mat));
+  container.append(renderer.domElement);
+  function resize() {
+    renderer.setSize(scan.width,scan.height,false);
     renderer.render(scene,camera);
   }
-  canvas.addEventListener('webglcontextrestored',()=>{const pose=last;last=null;render(pose)});
-  return render;
+  addEventListener('resize',resize);
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{
+    printPoses(arm,[p],scan);art.reprint();resize();
+  });
+  resize();
+  return {stamp,pose(record) {
+    if(!record || record===p.record)return;
+    p.record=record;
+    printPoses(arm,[p],scan);
+    art.reprint();
+    renderer.render(scene,camera);
+  }};
 }

@@ -3,57 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#191845">
-  <title>Between Looks · Cockpit</title>
+  <meta name="theme-color" content="#0e0b0e">
+  <title>Cockpit · 43 moves, 0 blocks</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./cockpit.css">
+  <script type="importmap">{"imports":{"three":"../v2/lib/three/three.module.js"}}</script>
   <script type="module" src="./cockpit.js"></script>
 </head>
 <body>
   <main id="stage" aria-label="Robot replay">
-    <div class="studio"></div>
-    <div class="light"></div>
-    <div class="bench"></div>
-    <header>
+    <section id="scene">
+      <div id="arm" role="img" aria-label="SO-101 arm posed from recorded joints"></div>
       <h1 id="run"></h1>
-      <div class="context"><span id="source">Saved replay</span> · <span id="basis">Joint replay</span> · SGT · <span id="speed"></span></div>
-    </header>
-    <nav aria-label="Replay controls">
-      <button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4Q5 1 8 3L21 11Q22 12 21 13L8 21Q5 23 5 20Z"/></svg>Replay the gap</button>
-      <a id="open" target="_blank" rel="noopener noreferrer" hidden>Open in Langfuse<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5H19V18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      <button id="final">Final run</button>
-      <button id="ask" hidden>Ask the watcher</button>
-    </nav>
-    <div class="machine">
-      <canvas id="arm" role="img" aria-label="SO-101 arm posed from recorded joints"></canvas>
-      <div id="bell" aria-hidden="true">
-        <svg class="waves" viewBox="0 0 300 172" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round">
-          <path d="M62 34 Q40 52 39 82 M238 34 Q260 52 261 82"/>
-          <path d="M44 10 Q12 40 10 79 M256 10 Q288 40 290 79" stroke-width="6"/>
+      <div id="parent"></div>
+    </section>
+    <section id="meter" aria-label="Moves between photos">
+      <div id="counter"><div><b id="count"></b> <span id="noun"></span></div><span id="unit"></span></div>
+      <div id="bell">
+        <svg viewBox="0 0 300 210" aria-hidden="true">
+          <defs>
+            <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M1 0h3v3H1zm4 4h3v3H5z"/></pattern>
+          </defs>
+          <path fill="#ff291c" d="M54 0H300V210H0Z"/>
+          <path fill="url(#dots)" d="M54 0H300V210H0Z"/>
+          <path d="M59 0L129 72 95 0 M277 0L204 65 300 8V0 M300 65L218 90 300 85 M300 150L226 122 300 180 M8 180L90 128 13 163"/>
+          <path fill="#fffbed" d="M41 55L121 95 44 44 M300 29L225 78 300 43 M300 123L245 111 300 139"/>
+          <g class="gong" stroke="#0e0b0e" stroke-width="6" stroke-linejoin="round">
+            <path fill="#ff291c" d="M153 61L154 15Q166 3 179 14L177 59ZM140 63L144 40 183 38 193 64Z"/>
+            <path fill="#fffbed" stroke="none" d="M158 18L166 14 159 36Z"/>
+            <path fill="#ff291c" d="M90 142C119 119 95 47 164 48C234 43 210 112 243 138Z"/>
+            <path fill="#fffbed" stroke="none" d="M112 128C127 103 111 64 161 55C129 77 153 98 127 128Z"/>
+            <path fill="url(#dots)" stroke="none" d="M154 131L188 58 218 102 229 131Z"/>
+            <path stroke="none" d="M188 55Q210 88 196 127L235 139Q219 115 215 81Z"/>
+            <path fill="#ff291c" d="M76 145C78 118 246 112 253 137L258 151C250 181 72 181 74 158Z"/>
+            <path d="M76 155C88 134 240 132 257 151C228 171 91 179 76 155Z"/>
+            <path fill="#ff291c" d="M156 151L157 162C128 179 174 205 184 179Q188 168 175 162L174 151Z"/>
+            <path fill="#fffbed" stroke="none" d="M88 142Q114 126 167 130L112 138ZM154 179Q150 169 162 170Q155 173 158 181Z"/>
+          </g>
+          <path class="waves" fill="#ffed32" stroke="#0e0b0e" stroke-width="3" d="M85 58Q46 104 67 144Q59 107 85 58M227 31Q275 46 266 105Q261 62 227 31M247 22Q286 37 283 70Q274 38 247 22"/>
         </svg>
-        <img alt="" src="./bell.svg">
-        <div class="knob"></div>
-        <div class="lamp"></div>
+        <span id="alarm"></span>
       </div>
-    </div>
+    </section>
     <section id="trace" aria-label="Trace">
-      <h2 id="parent"></h2>
+      <div id="check"></div>
       <div id="rows"></div>
     </section>
-    <div id="picture" hidden></div>
-    <div id="strip">
-      <canvas id="optics" role="img"></canvas>
-      <time id="left"></time>
-      <time id="right"></time>
-      <div id="alarm" hidden></div>
-    </div>
-    <div id="counter">
-      <b id="count"></b> <span id="unit"></span>
-    </div>
     <aside id="answer" aria-live="polite" hidden>
-      <div><strong id="who"></strong><span id="when"></span></div>
+      <svg viewBox="0 0 920 200" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#fffbed" d="M10 109C3 -8 801 -53 874 71Q890 95 863 123Q889 168 938 188Q876 190 801 154C556 222 24 218 10 109Z"/>
+      </svg>
+      <div><strong id="who"></strong> · <span id="when"></span></div>
       <p id="advice"></p>
     </aside>
+    <section id="strip" aria-label="Photos delivered to the model and intervening moves">
+      <figure id="start" class="print"><div>Photo not shown</div><time id="left"></time></figure>
+      <ol id="moves"></ol>
+      <figure id="end" class="print"><canvas id="picture" width="396" height="297"></canvas><div>Photo not shown</div><time id="right"></time></figure>
+    </section>
+    <footer>
+      <div id="context"><strong id="source">Saved replay</strong><span id="basis"></span> · SGT · <span id="speed"></span></div>
+      <nav aria-label="Replay controls">
+        <button id="play" aria-keyshortcuts="G">Replay the gap</button>
+        <button id="final" aria-keyshortcuts="F">Final run</button>
+        <button id="ask" aria-keyshortcuts="W" hidden>Ask the watcher</button>
+        <a id="open" target="_blank" rel="noopener noreferrer" aria-keyshortcuts="L" hidden>Open in Langfuse<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5H19V18" fill="none" stroke="currentColor" stroke-width="3"/></svg></a>
+      </nav>
+    </footer>
   </main>
 </body>
 </html>

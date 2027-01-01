@@ -1,24 +1,6 @@
-import {drawBellows} from '../shared/bellows.js';
-import {makeArm} from './arm-view.js';
-
+window.__ready=false;
 const $ = id => document.getElementById(id);
 const stage = $('stage');
-// A fixed grain softens colour bands on the projected field.
-function texture() {
-  const canvas=document.createElement('canvas');
-  canvas.width=canvas.height=160;
-  const g=canvas.getContext('2d'), noise=g.createImageData(160,160);
-  let seed=417;
-  for(let i=0;i<noise.data.length;i+=4) {
-    seed=Math.imul(seed,16807)>>>0;
-    const value=seed&0x80000000 ? 255 : 0;
-    noise.data[i]=noise.data[i+1]=noise.data[i+2]=value;
-    noise.data[i+3]=(seed>>>26)/8;
-  }
-  g.putImageData(noise,0,0);
-  stage.style.setProperty('--grain','url('+canvas.toDataURL()+')');
-}
-texture();
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const view = matchMedia('(max-aspect-ratio: 4/5)');
 function resize() {
@@ -30,41 +12,25 @@ function resize() {
 resize();
 window.addEventListener('resize',resize);
 
-async function localSource() {
-  // Public Pages and ordinary static previews must never probe a local service.
-  if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname) || location.port!=='4300') return;
+async function localSource(response) {
+  // Python’s static preview has no API. Probe only the serving loopback origin.
+  if (response.headers.get('server')?.startsWith('SimpleHTTP/')) return;
+  if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) return;
   try {
     const res = await fetch('/api/live',{cache:'no-store',signal:AbortSignal.timeout(4500)});
     const data = await res.json();
     if (res.ok && data.runs) return data;
   } catch { /* The exported day works offline. */ }
 }
-const [story, live, pose] = await Promise.all([
-  fetch('../shared/story.json').then(r=>r.json()), localSource(), makeArm($('arm')).catch(()=>null),
-  document.fonts.ready
-]);
-if (!pose) {
-  stage.dataset.noArm='';
-  $('arm').hidden=true;
-  $('basis').textContent='Trace replay';
-}
+const armModule=import('./arm-view.js').catch(()=>null);
+const storyResponse=await fetch('../shared/story.json');
+const liveSource=localSource(storyResponse);
+const story=await storyResponse.json();
 const {gap,final,bell} = story;
 const saved = story.watcher.with_meaning;
-$('answer').setAttribute('aria-label','First checkpoint after the '+(live?.alarm?.time??bell.first)+' bell');
 const gapEvents = [gap.open,...gap.items,gap.close];
 const GAP_MS=9000;
 const ratio=(gap.close.at-gap.open.at)/GAP_MS;
-const liveGap=live?.runs[gap.run]?.longest;
-const comparison = new Map(story.runs.map(r=>{
-  const run=live?.runs[r.id];
-  const worst=run?.longest?.moves ?? run?.worst_moves_per_look ?? r.worst;
-  return [r.id,{worst, changed:!!run && (r.moves!==run.moves || r.looks!==run.looks || r.worst!==worst)}];
-}));
-if (live) {
-  $('ask').hidden=false;
-  if (liveGap?.url) $('open').href=liveGap.url;
-}
-
 const pictures = new Map();
 async function readFrame(e) {
   const path=e.frames?.find(f=>f.camera==='overhead')?.src;
@@ -75,7 +41,7 @@ async function readFrame(e) {
   try {
     await frame.decode();
     pictures.set(e.id,frame);
-  } catch { /* Keep the aperture in this slot. Never substitute another look. */ }
+  } catch { /* Leave this print blank. Never substitute another photo. */ }
 }
 await Promise.all([readFrame(gap.open),readFrame(gap.close),readFrame(final.items.at(-1))]);
 const preload=final.items.filter(e=>e.frames&&!pictures.has(e.id));
@@ -99,113 +65,185 @@ function measured(events) {
   return poses.map(p=>p??first);
 }
 const gapPoses=measured(gapEvents), finalPoses=measured(final.items);
+const poses=[...gapEvents.map((e,i)=>[e,gapPoses[i]]),...final.items.map((e,i)=>[e,finalPoses[i]])];
+const arm=await armModule;
+const drawing=await arm?.makeArm($('arm'),poses).catch(()=>null);
+if (!drawing) {
+  stage.dataset.noArm='';
+  $('arm').textContent='Joint view unavailable';
+}
+await document.fonts.ready;
+let live;
+function maximum(id) {
+  const card=live?.runs[id];
+  return card?.longest?.moves??card?.worst_moves_per_look??story.runs.find(r=>r.id===id).worst;
+}
+function finalCount(){
+  const n=maximum(final.run);
+  $('count').textContent=n===1?'One':n;
+  $('noun').textContent=n===1?'move':'moves';
+  $('unit').textContent='per photo at most';
+}
+function gapCount(n,closed){
+  const total=closed?maximum(gap.run):n;
+  $('count').textContent=total;
+  $('noun').textContent=total===1?'move':'moves';
+  $('unit').textContent=!closed?'since the last photo':total===n?'before the next photo':'in the local trace';
+}
+
+function source() {
+  const run=mode==='final'?final.run:gap.run;
+  const card=live?.runs[run],record=story.runs.find(r=>r.id===run);
+  const worst=maximum(run);
+  const changed=card && (card.moves!==record.moves || card.looks!==record.looks || worst!==record.worst);
+  $('source').textContent=card?'Local Langfuse':'Saved replay';
+  $('basis').textContent=changed?'Saved poses':drawing?'Joint replay':'Trace replay';
+  $('ask').hidden=!live;
+  const url=card?.longest?.url;
+  $('open').hidden=!url;
+  if (url) $('open').href=url;
+  else $('open').removeAttribute('href');
+  $('answer').setAttribute('aria-label','First checkpoint after the '+(live?.alarm?.time??bell.first)+' bell');
+}
+
+const {check}=gap;
+$('check').hidden=!check || check.held!==false;
+if (!$('check').hidden) {
+  for(const value of [check.time,'Empty gripper',Math.round(check.confidence*100)+'% sure']) {
+    const span=document.createElement('span');
+    span.textContent=value;
+    $('check').append(span);
+  }
+}
 const records=new Map(gap.trace.map(row=>[row.id,row]));
 const traceRows=gapEvents.map(e=>records.get(e.id)??e);
-const rows=Array.from({length:4},()=>{
+const rows=Array.from({length:6},()=>{
   const row=document.createElement('div');
   row.innerHTML='<span></span><span></span><span></span>';
   $('rows').append(row);
   return row;
 });
 function trace(items,index,title) {
-  const closed=stage.classList.contains('closed');
-  const size=closed?3:4;
+  const size=stage.classList.contains('closed') || !$('answer').hidden?3:6;
   const first=Math.max(0,Math.min(index-2,items.length-size));
-  $('parent').textContent=title;
+  if($('parent').textContent!==title)$('parent').textContent=title;
   rows.forEach((row,n)=>{
     const j=first+n, e=items[j];
     row.hidden=n>=size || !e;
-    if (row.hidden) return;
+    if(row.hidden)return;
     row.className='row '+(j===index?'current':j>index?'future':'');
+    if(row.dataset.observation===e.id)return;
     row.dataset.observation=e.id;
     const [time,name,result]=row.children;
     time.textContent=e.time;
-    name.textContent=e.kind==='look'?'look':e.text??'move';
+    name.textContent=e.kind==='look'?'photo':e.text??'move';
     result.textContent=e.kind==='look'?(e.text??e.pictures+(e.pictures===1?' picture':' pictures')):e.state;
   });
 }
 
-const optics=$('optics');
-optics.width=1920*1.5;
-optics.height=350*1.5;
-const ctx=optics.getContext('2d');
-ctx.scale(1.5,1.5);
-// Animate only the arriving part. The existing pixels, especially those of
-// the left lens, stay registered through the entire interval.
-let arrival;
-function strip(left,folds,right,animated=false) {
-  ctx.clearRect(0,0,1920,350);
-  const {endX}=drawBellows(ctx,{x:246,y:175,folds,still:true,
-    left:pictures.get(left.id)??true,right:right?(pictures.get(right.id)??true):false});
-  arrival=null;
-  if (animated && (right || folds.length)) {
-    const fold=folds.at(-1);
-    const x=right ? endX-155 : endX-181;
-    const options=right
-      ? {x:endX-310,folds:[],right:pictures.get(right.id)??true}
-      : {x:x-155,folds:[fold],right:false};
-    arrival=elapsed=>{
-      const u=Math.min(1,elapsed/(right?190:122));
-      ctx.clearRect(x,0,right?286:26,350);
-      ctx.save();
-      ctx.translate(0,175);
-      ctx.scale(1,1-(right ? .18 : .35)*(1-u)**2*Math.cos(u*5.4));
-      drawBellows(ctx,{...options,y:0,left:false,still:true});
-      ctx.restore();
-      if (u===1) arrival=null;
-    };
+// The first photo has a delivery time, but no publishable pixels.
+$('left').textContent=gap.open.time;
+function photo(canvas,event) {
+  const image=pictures.get(event.id);
+  canvas.hidden=!image;
+  if (!image)return;
+  const ctx=canvas.getContext('2d');
+  const [w,h]=event===gap.close?[image.width,image.height]:[396,297];
+  ctx.drawImage(image,0,0,w,h,0,0,canvas.width,canvas.height);
+}
+function print(event) {
+  const end=$('end');
+  if(end.dataset.observation===(event?.id??''))return;
+  end.dataset.observation=event?.id??'';
+  end.classList.toggle('waiting',!event);
+  $('right').textContent=event?.time??'';
+  end.querySelector('div').textContent=event?'Photo not shown':'Next photo';
+  if(event)photo($('picture'),event);
+  else $('picture').hidden=true;
+}
+
+function tile(e,number) {
+  const li=document.createElement('li');
+  li.dataset.observation=e.id;
+  li.title=[e.time,e.why??'photo',e.state].filter(Boolean).join(' · ');
+  li.setAttribute('aria-label',li.title);
+  const canvas=document.createElement('canvas');
+  canvas.width=240;canvas.height=180;
+  if(e.kind==='look'){
+    li.className='photo';
+    const time=document.createElement('time');
+    time.textContent=e.time;
+    photo(canvas,e);
+    if(canvas.hidden){
+      const label=document.createElement('span');
+      label.textContent='Photo not shown';
+      li.append(label);
+    }else li.append(canvas);
+    li.append(time);
+  }else if(e.state!=='completed'){
+    li.className='limited';
+    li.textContent=e.state;
+  }else if(drawing){
+    drawing.stamp(canvas.getContext('2d'),e.id);
+    li.append(canvas);
+  }else li.textContent=number;
+  return li;
+}
+const moves=$('moves');
+const panels=gap.items.map((e,i)=>{
+  const item=tile(e,i+1);
+  if(i+1===bell.limit)item.className='strike';
+  return item;
+});
+const arrow=document.createElement('li');
+arrow.className='arrow';
+arrow.setAttribute('aria-hidden','true');
+function resetStrip(pilot){
+  moves.replaceChildren();
+  if(pilot)return;
+  for(const item of panels){
+    item.classList.remove('arrive');
+    item.classList.add('empty');
+    item.setAttribute('aria-hidden','true');
+    moves.append(item);
   }
-  $('left').textContent=left.time;
-  $('right').textContent=right?.time??'';
-  $('right').style.left=endX/19.2+'%';
-  optics.setAttribute('aria-label',left.time+', '+folds.length+(folds.length===1?' move':' moves')+(right?', '+right.time:''));
-}
-function showPicture(event) {
-  const image=pictures.get(event?.id);
-  $('picture').hidden=!image;
-  if (image && image!==$('picture').firstChild) $('picture').replaceChildren(image);
-}
-function count(n,label) {
-  $('count').textContent=n;
-  $('unit').textContent=label;
+  moves.append(arrow);
 }
 const strike=(gap.items[bell.limit-1].at-gap.open.at)/ratio;
-$('alarm').style.left=(401+(bell.limit-.5)*26)/19.2+'%';
-$('alarm').textContent='Bell · '+bell.in_gap;
-const knob=document.querySelector('.knob'), waves=document.querySelector('.waves');
-const glow=document.querySelector('.light');
+const gong=document.querySelector('.gong');
 let ringing=false;
 function ring(ms) {
   const t=Math.min(1,Math.max(0,ms/1080));
   ringing=t<1;
-  const hit=Math.sin(Math.min(1,t*6)*Math.PI);
-  const wobble=16*Math.sin(11*Math.PI*t)*(1-t)**3;
-  $('bell').style.transform='rotate('+wobble+'deg) translateY('+(-26*Math.sin(Math.min(1,t*3.5)*Math.PI))+'px)';
-  knob.style.transform='translateY('+hit*53+'%)';
-  waves.style.transform='scale('+(1+t*.24)+')';
-  waves.style.opacity=(1-t)*(0.8+0.2*Math.cos(4*Math.PI*t));
-  glow.style.opacity=.92*(1-t)**2;
+  const wobble=36*Math.sin(11*Math.PI*t)*(1-t)**3;
+  stage.classList.toggle('ringing',t<.8);
+  gong.style.transform='rotate('+(12+wobble)+'deg)';
 }
 function drawGap(i) {
   const e=gapEvents[i],closed=e===gap.close;
   const n=Math.min(i,gap.items.length);
   stage.classList.toggle('closed',closed);
   stage.classList.toggle('rung',n>=bell.limit);
-  $('alarm').hidden=n<bell.limit;
-  pose?.(gapPoses[i]);
-  strip(gap.open,gap.items.slice(0,n),closed?gap.close:null,playing);
+  const alarm=n<bell.limit?'Rings at '+bell.limit:'Move '+bell.limit+' · '+bell.in_gap;
+  if($('alarm').textContent!==alarm)$('alarm').textContent=alarm;
+  drawing?.pose(gapPoses[i]);
+  for(let j=0;j<n;j++){
+    const item=panels[j];
+    if(!item.classList.contains('empty'))continue;
+    item.classList.remove('empty');
+    item.removeAttribute('aria-hidden');
+    if(playing && !closed)item.classList.add('arrive');
+  }
+  print(closed?e:null);
+  $('strip').classList.toggle('complete',closed);
   trace(traceRows,i,e.script??gap.items[Math.max(0,n-1)].script);
-  showPicture(closed?e:null);
-  $('counter').style.left=481+26*n+'px';
-  $('counter').classList.toggle('compact',!closed && n>25);
-  const maximum=comparison.get(gap.run).worst;
-  const label=maximum===gap.items.length?'moves between looks':'moves in live gap';
-  count(closed?maximum:n,closed?label:(n===1?'move':'moves')+' since last look');
+  gapCount(n,closed);
 }
 
 // Ease into the time-lapse and back out for the last attempted move. Give
-// every event a slot even for a look delivered 0.2 s after a command.
+// every event a slot even for a photo delivered 0.2 s after a command.
 const events=final.items;
+const outcome=story.runs.find(r=>r.id===final.run).outcome;
 const limited=events.findIndex(e=>e.state && e.state!=='completed');
 const schedule=[0];
 for(let i=1;i<events.length;i++) {
@@ -214,32 +252,38 @@ for(let i=1;i<events.length;i++) {
   schedule.push(schedule[i-1]+beat+Math.min(dt,16000)*.0022);
 }
 const finalEnd=schedule.at(-1);
+// Turn one row at a time. Extra photo deliveries remain adjacent, and
+// a refused move has a state but no invented pose.
+let pageStart;
 function drawFinal(i) {
-  const last=i===events.length-1;
-  const e=events[i];
   const j=events.findLastIndex((item,k)=>k<=i && item.kind==='look');
-  const previous=events.findLastIndex((item,k)=>k<j && item.kind==='look');
-  // During the fast flipbook take each delivery directly to the left slot.
-  // Flashing an entire second yellow housing on every beat would strobe.
   const rapid=i>=16 && i<limited-1;
-  const right=j===i && previous>=0 && !rapid;
-  const left=right?previous:j;
-  const folds=events.slice(left+1,right?j:i+1).filter(x=>x.kind==='move');
-  pose?.(finalPoses[i]);
-  strip(events[left],folds,right?e:null,!rapid && !last);
-  showPicture(events[j]);
+  const start=Math.max(0,Math.min(events.length-16,Math.ceil((i+1-16)/8)*8));
+  if(start!==pageStart){
+    const remove=start-pageStart;
+    if(remove>0 && remove<moves.childElementCount) {
+      for(let k=0;k<remove;k++)moves.firstChild.remove();
+    } else moves.replaceChildren();
+    pageStart=start;
+  }
+  for(let k=start+moves.childElementCount;k<=i;k++){
+    const item=tile(events[k],k+1);
+    if(!rapid && k===i && i!==events.length-1)item.classList.add('arrive');
+    moves.append(item);
+  }
+  drawing?.pose(finalPoses[i]);
+  print(events[j]);
   const move=events.findLast((item,k)=>k<=i && item.kind==='move');
-  trace(events,i,rapid?'':move?.why??'');
-  stage.classList.toggle('rapid',rapid);
+  const last=i===events.length-1;
+  const title=rapid || !move?'Astra picked each move.':move.why;
+  trace(events,i,last?outcome:title);
   stage.classList.toggle('finished',last);
-  const n=comparison.get(final.run).worst;
-  count(n,(n===1?'move':'moves')+' per look at most');
 }
 
 let controller;
 function answer(text,kind='saved') {
   $('answer').hidden=false;
-  $('answer').classList.toggle('pending',kind==='waiting');
+  trace(traceRows,index,$('parent').textContent);
   $('who').textContent=kind==='saved'?'Watcher · Saved':kind==='waiting'?'Asking watcher':'Watcher · Live';
   $('when').textContent=saved.at+' SGT';
   $('advice').textContent=text;
@@ -247,8 +291,8 @@ function answer(text,kind='saved') {
 }
 function fitAnswer() {
   $('advice').style.fontSize='';
-  const max=view.matches?89:141;
-  while ($('advice').scrollHeight>max && parseFloat(getComputedStyle($('advice')).fontSize)>(view.matches?17:32)) {
+  const max=view.matches?62:105;
+  while ($('advice').scrollHeight>max && parseFloat(getComputedStyle($('advice')).fontSize)>(view.matches?12:22)) {
     $('advice').style.fontSize=parseFloat(getComputedStyle($('advice')).fontSize)-1+'px';
   }
 }
@@ -289,10 +333,6 @@ function tick(now) {
     if (isGap) drawGap(i);
     else drawFinal(i);
   }
-  if (arrival) {
-    const start=isGap?(gapEvents[i].at-gap.open.at)/ratio:schedule[i];
-    arrival(Math.max(0,elapsed-start));
-  }
   if (isGap && elapsed>=strike && (elapsed<strike+1080 || ringing)) ring(elapsed-strike);
   if (elapsed>=(isGap?GAP_MS+480:finalEnd)) {
     playing=false;
@@ -312,18 +352,22 @@ function begin(next,still=false) {
   controller=null;
   $('ask').disabled=false;
   $('answer').hidden=true;
-  $('alarm').hidden=true;
-  $('counter').classList.remove('compact');
   const pilot=next==='final';
   mode=next;
   stage.className=pilot?'pilot':'';
-  $('open').hidden=next!=='gap' || !liveGap?.url;
-  $('play').hidden=!$('open').hidden;
-  const run=pilot?final.run:gap.run;
-  $('run').textContent=pilot?'Astra flies the arm':story.runs.find(r=>r.id===run).label;
+  stage.toggleAttribute('data-still',still);
+  const caption=$('parent');
+  if(pilot)$('trace').prepend(caption);
+  else $('scene').append(caption);
+  resetStrip(pilot);
+  $('strip').classList.remove('complete');
+  $('run').textContent=pilot?'Astra’s final run':story.runs.find(r=>r.id===gap.run).label;
   $('speed').textContent=pilot?'Time-lapse':ratio.toFixed(1)+'×';
-  $('source').textContent=live?'Local Langfuse':'Saved replay';
-  if (pose) $('basis').textContent=comparison.get(run).changed?'Saved poses':'Joint replay';
+  source();
+  if(pilot){
+    finalCount();
+    $('alarm').textContent='Rings at '+bell.limit;
+  }
   ring(Infinity);
   index=-1;
   playing=next!=='ready';
@@ -352,8 +396,8 @@ $('final').onclick=()=>begin('final');
 $('ask').onclick=ask;
 const keys={
   g:()=>begin('gap'), f:()=>begin('final'), w:ask,
-  l:()=>{if (liveGap?.url) $('open').click()},
-  d:()=>location.assign('../deck/'), r:()=>begin('ready')
+  l:()=>{if (!$('open').hidden) $('open').click()},
+  d:()=>location.assign('../v2/red-strip/'), r:()=>begin('ready')
 };
 document.addEventListener('keydown',event=>{
   if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
@@ -361,7 +405,13 @@ document.addEventListener('keydown',event=>{
 });
 const still=new URLSearchParams(location.search).has('still');
 begin(still?'gap':'ready',still);
-await loaded;
+liveSource.then(data=>{
+  live=data;
+  source();
+  if(mode==='final')finalCount();
+  else if(index===gapEvents.length-1)gapCount(gap.items.length,true);
+});
+await Promise.all([loaded,liveSource]);
 framesReady=true;
 $('final').textContent='Final run';
 if (waitingForFinal) begin('final');

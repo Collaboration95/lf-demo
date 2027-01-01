@@ -1,35 +1,34 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>One talk, five decks</title>
-<style>
-  :root { color-scheme: dark }
-  * { box-sizing: border-box }
-  body { margin: 0; padding: clamp(20px, 4vw, 72px); background: #171714; color: #f6f6f3; font: 500 18px/1.4 ui-sans-serif, -apple-system, "Segoe UI", sans-serif }
-  h1 { margin: 0 0 clamp(20px, 3vw, 44px); font-size: clamp(32px, 4vw, 60px); line-height: 1.05; letter-spacing: -.02em }
-  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: clamp(28px, 3.5vw, 60px) }
-  article > a { display: block; border-radius: 10px; overflow: hidden; outline-offset: 5px }
-  article > a:hover { outline: 3px solid #fbff81 } a:focus-visible { outline: 3px solid #fbff81 }
-  img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #222 }
-  h2 { margin: 16px 0 4px; font-size: 28px; letter-spacing: -.01em }
-  p { margin: 0; color: #cfcfc9 }
-  nav { margin-top: 10px; display: flex; gap: 22px } nav a { color: #fbff81 }
-</style>
-<h1>One talk, five decks</h1>
-<main></main>
-<script type="module">
-const decks = [
-  ["night-port", "Night Port", "Langfuse's six Docker containers, as containers."],
-  ["block-597", "Block 597", "A sunny housing block with one window for every robot move."],
-  ["heat", "Heat", "Every move without a new photo makes the ground hotter."],
-  ["pop-up", "Pop-Up Book", "The robot picked up air, then filed 43 receipts."],
-  ["red-strip", "Red Strip", "A comic that shouts when the robot talks."],
-];
-document.querySelector("main").innerHTML = decks.map(([slug, name, line]) => `<article>
-  <a href="${slug}/"><img src="stills/${slug}.webp" alt="${name}, one slide" loading="lazy"></a>
-  <h2>${name}</h2><p>${line}</p>
-  <nav><a href="${slug}/">Open the deck</a><a href="${slug}/#7">The replay</a><a href="${slug}/#6">How it works</a></nav></article>`).join("");
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0e0b0e">
+  <title>One talk, seven looks</title>
+  <link rel="icon" href="../front/block.svg">
+  <link rel="stylesheet" href="../front/ink.css">
+  <link rel="stylesheet" href="../front/looks.css">
+</head>
+<body>
+<main>
+  <nav><a href="../">Back to the comic</a></nav>
+  <h1>One talk, seven looks</h1>
+  <a href="red-strip/" class="feature">
+    <span><strong>Red Strip</strong>The slides for the talk.</span>
+    <img src="stills/red-strip.webp" alt="">
+  </a>
+  <section aria-label="Other versions">
+    <a href="block-597/"><img src="stills/block-597.webp" alt=""><strong>Block 597</strong></a>
+    <a href="heat/"><img src="stills/heat.webp" alt=""><strong>Heat</strong></a>
+    <a href="pop-up/"><img src="stills/pop-up.webp" alt=""><strong>Pop-Up Book</strong></a>
+  </section>
+  <h2>From the first version</h2>
+  <section class="first" aria-label="From the first version">
+    <a href="thermal-bath/"><span><img src="stills/thermal-bath.webp" alt=""></span>Thermal Bath</a>
+    <a href="last-train/"><span><img src="stills/last-train.webp" alt=""></span>Last Train</a>
+    <a href="cutaway/"><span><img src="stills/cutaway.webp" alt=""></span>Cutaway</a>
+  </section>
+</main>
+</body>
 </html>

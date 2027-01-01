@@ -1,9 +1,9 @@
 {
-  "name": "between-looks",
+  "name": "lf-demo",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A real robot hackathon day, replayed into Langfuse, to find the one number that would have saved it.",
+  "description": "A real robot hackathon day, replayed into Langfuse, to see what the AI was really doing.",
   "engines": {
     "node": ">=22"
   },
