@@ -48,7 +48,7 @@ export function finishArm(arm){
   const clip=new T.MeshStandardMaterial({color:'#247879',roughness:.91});
   add(arm.links.wrist_link,new RoundedBoxGeometry(.018,.013,.006,2,.002),clip,0,-.004,.045);
   add(arm.links.upper_arm_link,new RoundedBoxGeometry(.022,.015,.005,2,.002),clip,-.003,.002,.052);
-  add(arm.links.wrist_link,new RoundedBoxGeometry(.006,.013,.021,2,.002),rubber,-.021,-.046,.02);
+  add(arm.links.wrist_link,new RoundedBoxGeometry(.006,.013,.021,2,.002),arm.materials.shell,-.021,-.046,.02);
   // A ribbed cover over the round servo cap in the opening side view.
   const hand=arm.links.gripper_link;
   add(hand,new RoundedBoxGeometry(.035,.0025,.021,2,.001),arm.materials.shell,-.011,-.026,-.024);
@@ -57,7 +57,7 @@ export function finishArm(arm){
   add(camera,new RoundedBoxGeometry(.033,.0275,.002,2,.001),steel,0,0,.006);
   for(let i=-2;i<=2;i++)add(camera,new T.BoxGeometry(.021,.0015,.002),steel,0,i*.0037,.012);
   add(camera,new T.BoxGeometry(.009,.007,.009),rubber,0,-.015,.005);
-  const leads=[[.003,.084,-.009],[.003,.092,.007],[.002,.089,.033],[-.005,.065,.046],[-.01,.026,.042]];
+  const leads=[[.003,.084,-.009],[.003,.092,.007],[.002,.089,.033],[-.005,.065,.046],[-.01,.026,.042],[-.006,.011,.034],[0,0,.025]];
   const cable=new T.CatmullRomCurve3(leads.map(p=>new T.Vector3(...p)));
   add(bracket,new T.TubeGeometry(cable,28,.0023,8),rubber,0,0,0);
 }

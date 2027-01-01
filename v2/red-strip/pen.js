@@ -24,10 +24,12 @@ export function word(c,str,x,y,w,h,col=black,stroke=0,edge=black,font='Bangers')
   setWord(c,String(str),x-w/2,y,w,h,col,stroke,edge,font);
 }
 export function speak(c,str,x,y,w,h,col=black){
-  word(c,str.toUpperCase(),x,y,w,h,col,1.55,col,'Letter');
+  word(c,str,x,y,w,h,col,0,col,'Letter');
 }
-export function mono(c,str,x,y,h,col=white,align='left'){
-  c.save();c.textAlign=align;c.fillStyle=col;c.font='bold '+h+'px Menlo,monospace';c.fillText(str,x,y);c.restore();
+export function mono(c,str,x,y,h,col=white,align='left',maxWidth=1920){
+  c.save();c.textAlign=align;c.fillStyle=col;c.font='bold '+h+'px Menlo,monospace';
+  const k=Math.min(1,maxWidth/c.measureText(str).width);
+  c.translate(x,y);c.scale(k,k);c.fillText(str,0,0);c.restore();
 }
 export function burst(c,cx,cy,r,n,reach,col,seed=5,heavy=60){
   function rand(){seed=seed*16807%2147483647;return seed/2147483647}

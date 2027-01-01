@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {section,aim,fade} from './tools.js';
+import {section,aim,fade,line} from './tools.js';
 
 // Draw light into the elevation shader, so the wiring sits in the rock.
 
@@ -49,61 +49,65 @@ function etching() {
   return {wire,flare,arrow,texture};
 }
 
-export function circuit({camera,field,story}){
+export function circuit({camera,field,story},c){
   const {wire,flare,arrow,texture}=etching();
-  const purple='#8155ff', yellow='#ff9d1c', rose='#fc286e';
+  const purple='#7851ff', yellow='#ff9d1c', rose='#fd286b';
   const roots=['#554aff','#863dfe','#ffa31d','#f93978','#bd37ff'];
-  const Y=540;
+  const mid=560;
   roots.forEach((color,i)=>{
-    const y=Y+(i-2)*67;
-    wire(`M-2 ${y} H170 C280 ${y} 285 ${Y} 440 ${Y}`,color,3.5);
-    flare(93+i*21,y,30,color);
+    const y=mid+(i-2)*88;
+    wire(`M-2 ${y} H333 C397 ${y} 358 ${mid} 437 ${mid}`,color,3.25);
+    flare(68,y,29,color);
   });
-  wire('M437 540 H760',purple,6);
-  // The replay is a time-ordered trace. Its ticks are the actual gap events.
+  wire('M437 560 H616',purple,5);
   story.gap.trace.forEach(({kind},i,rows)=>{
-    const h=kind==='move'?9:kind==='look'?31:18, x=474+i*188/rows.length;
-    wire(`M${x} ${Y-h}v${2*h}`,purple,1.25);
+    const h=kind==='move'?9:kind==='look'?33:18, x=442+i*117/rows.length;
+    wire(`M${x} ${mid-h} v${2*h}`,purple,1.3);
   });
-  arrow(362,Y);arrow(702,Y);flare(440,Y,83,purple);
-  wire('M778 491 C674 478 625 416 625 350 Q625 279 700 279 H832',purple,5);
-  arrow(625,352,-Math.PI/2);
-  wire('M832 279 H999 Q1066 279 1066 346 V368 Q1066 452 956 479 L900 495',yellow,6);
-  arrow(970,475,2.86);flare(832,279,76,yellow);
-  // Score is written back before anything leaves the trace for the watcher.
-  wire('M909 540 H1300',yellow,5);
-  arrow(1110,540);
-  flare(1300,540,108,yellow);
-  wire('M1300 540 H1712',rose,5);
-  arrow(1618,540);flare(1712,540,90,rose);
+  arrow(397,mid);arrow(589,mid);flare(437,mid,60,purple);
+  // The outer contour is the installation boundary, not a service graph.
+  wire('M615 561 V410 Q615 361 664 361 H1261 Q1310 361 1310 410 V710 Q1310 759 1261 759 H664 Q615 759 615 710 Z',purple,2.4);
+  wire('M717 361 C717 242 788 241 927 241',purple,5);
+  arrow(748,273,-.77);
+  wire('M927 241 C1062 241 1144 242 1144 361',yellow,5);
+  flare(927,241,73,yellow);arrow(1143,330,Math.PI/2);
+  flare(1144,361,38,yellow);
+  wire('M1310 560 H1490',yellow,5);
+  arrow(1396,mid);flare(1490,mid,96,yellow);
+  wire('M1490 560 H1751',rose,5);
+  arrow(1614,mid);flare(1751,mid,81,rose);
+
+  // The six input variants are measured at the same set of moments.
+  const moments=new Set(story.eval.calls.map(call=>call.at));
+  wire('M696 759 Q696 915 827 915 H866',purple,4);
+  arrow(737,884,.64);
   const versions=story.eval.table;
-  const moments=new Set(story.eval.calls.map(c=>c.at));
-  wire('M766 577 C654 609 526 621 466 745 Q395 877 552 877 H602',purple,4);
-  arrow(478,724,2.12);
-  versions.forEach(({version},i)=>{
-    const y=877+(i-(versions.length-1)*.5)*29;
+  versions.forEach((v,i)=>{
+    const y=915+(i-(versions.length-1)*.5)*28;
     const color=['#5143ff','#713bff','#a739ff','#f734a1','#ff5745','#ffad25'][i];
-    wire(`M602 877 C695 877 680 ${y} 798 ${y} H1130 C1220 ${y} 1234 877 1320 877`,color,2.5);
-    [...moments].forEach((at,j)=>{
-      const x=799+330*j/(moments.size-1);
-      flare(x,y,10,color);
-    });
+    wire(`M866 915 C933 915 898 ${y} 965 ${y} H1167 Q1210 ${y} 1210 915`,color,2.4);
+    [...moments].forEach((at,j)=>flare(965+202*j/(moments.size-1),y,9,color));
   });
-  wire('M1308 877 l27 -27 27 27 -27 27 Z',rose,4);
-  flare(1335,877,41,yellow);
+  flare(1210,915,38,rose);
   const chart=texture();
+  const place=(text,x,y,w,cls='')=>`<div class="${cls}" style="left:${x}px;top:${y}px">${line(text,w)}</div>`;
   const root=section('circuit',`
-    <h1>I counted the moves between pictures.</h1>
-    <div style="left:157px;top:333px">Five logs</div>
-    <div style="left:444px;top:456px">My replay</div>
-    <div style="left:832px;top:203px">My counter</div>
-    <div style="left:512px;top:318px">Trace</div>
-    <div class="score" style="left:1100px;top:316px">Moves per look score</div>
+    <h1>${line(c.title,1730)}</h1>
+    ${c.sources.map((name,i)=>place(name,193,i?mid+(i-1)*88-72:400,326,'source')).join('')}
+    ${place(c.replay,497,447,210,'replay-label')}
+    ${place(c.steps,499,609,206,'mono steps')}
+    ${place(c.counter,927,161,372)}
+    ${place(c.read,600,252,185,'mono')}
+    ${place(c.write,1331,286,305,'mono hot')}
+    ${place(c.score,1369,218,388,'metric')}
     <img src="langfuse-icon.svg" alt="">
-    <div style="left:833px;top:637px">Local Langfuse</div>
-    <div style="left:1300px;top:594px">My AI watcher</div>
-    <div style="left:1695px;top:594px">One next step</div>
-    <div class="experiments" style="left:1400px;top:784px">Langfuse Experiments<small>Same watcher,<br>same moments,<br>different inputs.</small></div>`);
+    ${place(c.docker,1004,394,496,'docker')}
+    ${place(c.address,963,470,590,'url')}
+    ${c.containers.map((name,i)=>place(name,[791,1105][i%2],551+Math.floor(i/2)*62,[281,336][i%2],'container mono')).join('')}
+    ${place(c.watcher,1490,455,315)}
+    ${place(c.advice,1699,604,380)}
+    ${place(c.experiment,1555,807,606,'experiments')}
+    ${place(c.compare,1555,881,606,'compare')}`);
   return {root,duration:1460,draw(t){
     const u=field.material.uniforms;
     u.circuit.value=chart;

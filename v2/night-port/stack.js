@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {parent,shop,panel,harbour,freight,graphite,iron,rubber,zinc,safety} from './yard.js';
-import {post} from './locker.js';
+import {post} from './post.js';
 import {canvas,type,display} from './lettering.js';
 
 function block(bank,x,y,z,c,level){
@@ -50,14 +50,13 @@ function towerOfBoxes(scene){
   });
  };
 }
-function board(parentNode,count,note){
+function board(parentNode,copy){
  const b=shop(parentNode);
  b.box(0,1.3,0,12.02,2.57,2.38,graphite);
  const c=canvas(2352,460);
  c.fillStyle='#071c20';c.fillRect(0,0,2352,460);
- type(c,String(count),91,292,309,249,'#7efcb5');
- type(c,'BLOCKS STANDING',472,267,1792,197,'#bdf9d5');
- type(c,note,95,414,2160,80,'#cbdfde');
+ type(c,copy.tally.toUpperCase(),95,239,2160,182,'#89ffbd');
+ type(c,copy.changes.toUpperCase(),95,402,2160,108,'#e0f2ec');
  for(let n=0;n<460;n+=5){c.fillStyle='#03172240';c.fillRect(0,n,2352,1.19)}
  panel(parentNode,0,1.3,1.205,11.76,2.30,display(c));
  for(let s of [-1,1]){
@@ -67,7 +66,27 @@ function board(parentNode,count,note){
  }
  b.build();
 }
-export function stack(scene,camera,story){
+function proof(row,photo,copy){
+ const rig=parent(row,0,8.79,.07);
+ const bank=shop(rig);
+ bank.box(0,0,0,8.15,6.49,.69,iron);
+ bank.box(0,0,.37,7.96,6.32,.11,rubber);
+ for(let sign of [-1,1]){
+  bank.box(sign*3.38,-2.9,-.29,.28,1.38,.52,graphite);
+  bank.box(0,sign*3.19,.48,8.06,.12,.23,zinc);
+  for(let j=-5;j<=5;j++)bank.disc(sign*4,j*.573,.44,.045,.069,zinc);
+ }
+ bank.box(0,3.26,.21,8.47,.08,1.62,graphite);
+ bank.bulb(-3.52,-3.05,.5,.24,.061,[.13,.95,.61],.57);
+ bank.build();
+ const c=canvas(1280,960);
+ // Only the tower and the table. The far corner of the frame is left out.
+ c.drawImage(photo,0,0,396,297,0,0,1280,960);
+ c.fillStyle='#051117ec';c.fillRect(0,825,492,135);
+ type(c,copy.time,30,934,425,84,'#ecfff9');
+ panel(rig,0,0,.446,7.76,5.82,display(c));
+}
+export function stack(scene,camera,story,{tower},copy){
  const {ground,air,distant}=harbour(scene,false);
  distant.position.set(-20,0,-27);
  const lift=towerOfBoxes(scene);
@@ -86,12 +105,11 @@ export function stack(scene,camera,story){
  }
  bank.build();
  const row=parent(scene,7.63,0,-18.59,.095);
- const first=['THE MODEL CHOSE EACH MOVE','AFTER SEEING A NEW PICTURE.'];
- const note='I REWROTE THE INSTRUCTIONS AND RECALIBRATED THE ARM.';
- freight(row,[[first[0],2770,202],[first[1],2850,202]],0,2.61,0,0,0x123b50);
- const run=story.runs.at(-1);
- board(row,run.blocks_placed,note);
- return {ground,air,dawn:.325,duration:1540,label:first.join(' ')+' '+note+' '+run.outcome,pose(u){
+ const first=copy.lines;
+ proof(row,tower,copy);
+ freight(row,[[first[0],2700,202],[first[1],2850,202]],0,2.61,0,0,0x123b50);
+ board(row,copy);
+ return {ground,air,dawn:.325,duration:1540,label:[...first,copy.changes,copy.tally].join(' '),pose(u){
   const p=T.MathUtils.smoothstep(u,0,1);
   camera.position.set(-1.11*(1-p),5.46+.74*(1-p),-1.72*(1-p));
   camera.rotation.set(.059+.074*(1-p),.036*(1-p),0,'YXZ');

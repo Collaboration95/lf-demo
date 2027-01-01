@@ -1,15 +1,15 @@
 import * as T from 'three';
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
-import {parent,shop,panel,harbour,freight,graphite,iron,rubber,zinc,crane,safety} from './yard.js';
+import {parent,shop,panel,harbour,freight,graphite,iron,rubber,zinc,safety} from './yard.js';
 import {beam} from './light.js';
 import {canvas,type,display,shade} from './lettering.js';
 
-export function fit(group,camera,scale=.008){
+function fit(group,camera,scale=.008){
  group.scale.setScalar(scale);
  group.quaternion.copy(camera.quaternion);
  group.position.set(0,0,-540*scale/Math.tan(camera.fov*Math.PI/360)).applyQuaternion(camera.quaternion).add(camera.position);
 }
-function monitor(group,gap,photo){
+function monitor(group,gap,photo,copy){
  const m=parent(group,-579,217,0,.037);
  const {box,disc,build,bulb}=shop(m);
  box(0,0,-43,673,558,104,0x273d45);
@@ -32,7 +32,7 @@ function monitor(group,gap,photo){
  panel(m,0,0,27,580,468,mat);
  return closed=>{
   ctx.fillStyle='#06181c';ctx.fillRect(0,0,1160,936);
-  if(closed)ctx.drawImage(photo,42,0,1076,807);
+  if(closed)ctx.drawImage(photo,108,0,944,708);
   else{
    ctx.strokeStyle='#31605c';ctx.lineWidth=5;
    for(let i of [-1,1])for(let j of [-1,1]){
@@ -40,19 +40,23 @@ function monitor(group,gap,photo){
     ctx.beginPath();ctx.moveTo(x-i*84,y);ctx.lineTo(x,y);ctx.lineTo(x,y-j*84);ctx.stroke();
    }
    type(ctx,gap.open.time,174,418,812,170,'#82ffc8');
-   type(ctx,'PICTURE NOT SHOWN',229,583,702,78,'#bdded9');
+   type(ctx,copy.missing.toUpperCase(),229,583,702,78,'#bdded9');
   }
   shade(ctx,1160,936,.32);
-  ctx.fillStyle='#0b2e32';ctx.fillRect(0,806,1160,130);
-  type(ctx,closed?'NEW PICTURE':'MODEL’S LAST PICTURE',closed?33:206,904,closed?450:748,66,'#e6fff7');
-  if(closed)type(ctx,gap.close.time,718,906,410,71,'#81ffc4');
+  const band=closed?708:806;
+  ctx.fillStyle='#0b2e32';ctx.fillRect(0,band,1160,936-band);
+  type(ctx,(closed?copy.next:copy.last).toUpperCase(),closed?33:206,closed?806:904,closed?450:748,66,'#e6fff7');
+  if(closed){
+   type(ctx,gap.close.time,718,808,410,71,'#81ffc4');
+   type(ctx,copy.since.toUpperCase(),33,906,1095,62,'#ffc978');
+  }
   ctx.fillStyle='#00272621';
   for(let i=0;i<936;i+=5)ctx.fillRect(0,i,1160,1.6);
   mat.map.needsUpdate=true;
  };
 }
 
-function printer(group,gap){
+function printer(group,copy){
  const printer=parent(group,-561,-312,2,.061);
  const {box,disc,build,bulb}=shop(printer);
  box(0,0,-54,728,536,100,0x233138);
@@ -80,32 +84,32 @@ function printer(group,gap){
  printer.add(receipt);
  return n=>{
   digits.fillStyle='#161e1f';digits.fillRect(0,0,1210,172);
-  type(digits,'SCRIPT MOVES',44,127,741,89,'#e7e3ce');
+  type(digits,copy.count.toUpperCase(),44,127,741,89,'#e7e3ce');
   digits.shadowColor='#fe6215';digits.shadowBlur=37;
   type(digits,String(n),n<10?983:847,150,n<10?155:315,132,'#ffb144');
   digits.shadowBlur=0;
   count.map.needsUpdate=true;
   const lit=paper.createLinearGradient(0,0,0,696);
-  for(const [s,c] of [[0,'#977349'],[.11,'#fff6d2'],[.64,'#ead9b7'],[1,'#987e67']])lit.addColorStop(s,c);
+  for(const [s,c] of [[0,'#977349'],[.11,'#fff6d2'],[.8,'#f0e1c0'],[1,'#b79d80']])lit.addColorStop(s,c);
   paper.fillStyle=lit;paper.fillRect(0,0,1210,696);
   for(let side of [18,1192]){
    for(let j=0;j<16;j++){paper.beginPath();paper.arc(side,j*44+19,10,0,2*Math.PI);paper.fillStyle='#273032';paper.fill()}
   }
   for(let j=0;j<3;j++){
-   const row=gap.items[n-1-j];
+   const row=copy.rows[n-1-j];
    if(!row)break;
    const y=122+j*113;
    paper.fillStyle='#50281b47';paper.fillRect(48,y+27,1112,3);
-   const ink=j?'#393733':'#131919';
+   const ink='#131919';
    type(paper,row.time,57,y,272,58,ink);
    type(paper,row.why,371,y-5,Math.min(402,row.why.length*36),53,ink);
-   type(paper,row.state,835,y-5,316,53,j?ink:'#005b42');
+   type(paper,row.state,835,y-5,316,53,'#005b42');
   }
   mat.map.needsUpdate=true;
  };
 }
 
-export function drips(root,seed=874){
+function drips(root,seed=874){
  const ctx=canvas(2880,1620);
  const rand=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
  for(let n=0;n<4500;n++){
@@ -124,7 +128,7 @@ export function drips(root,seed=874){
  const glass=panel(root,0,0,-119,2190,1232,mat);glass.renderOrder=7;
 }
 
-function glass(group){
+function glass(group,check,copy){
  const {box,bar,pipe,disc,bulb,build}=shop(group);
  box(-641,0,-102,806,1302,78,0x2b3d47);
  box(-243,0,-66,61,1290,89,iron);
@@ -134,20 +138,14 @@ function glass(group){
  box(264,-489,-38,1490,148,100,0x15242b);
  box(354,-399,-79,1410,41,89,iron);
  box(354,-381,-99,1440,13,67,rubber);
- const replay=canvas(938,132);
- replay.fillStyle='#101d23';replay.fillRect(0,0,938,132);
- type(replay,'DAY SHIFT REPLAY',39,101,860,71,'#b8d9db');
- box(249,-459,12,483,83,34,iron);
- panel(group,249,-459,31,469,66,display(replay));
- for(let i=4;i<6;i++){
-  box(52+130*i,-459,11,110,62,30,iron);
-  for(let k=-2;k<=2;k++)box(52+130*i,-459+k*10,28,86,5,11,rubber);
- }
- for(let j=0;j<4;j++){
-  box(-132+j*41,-449,10,31,64,29,graphite);
-  box(-132+j*41,-443,28,23,37,32,j===1?crane:iron);
-  bulb(-132+j*41,-414,28,19,6,j===1?[1,.28,.02]:[.19,.77,.67],70);
- }
+ const replay=canvas(1980,172);
+ replay.fillStyle='#191d1d';replay.fillRect(0,0,1980,172);
+ type(replay,check.time,30,124,379,85,'#ffbb63');
+ type(replay,copy.check.toUpperCase(),452,119,366,74,'#f0eee2');
+ type(replay,copy.empty.toUpperCase(),873,119,638,74,'#ffbd6d');
+ type(replay,copy.confidence.toUpperCase(),1565,119,380,74,'#ffbd6d');
+ box(354,243,12,1046,106,34,iron);
+ panel(group,354,243,31,1026,89,display(replay));
  bar([1037,594,-101],[899,-491,-101],97,97,iron);
  bar([986,594,-93],[848,-491,-93],28,85,rubber);
  for(let j=0;j<9;j++)disc(909+j*13,-399+j*102,-53,6,14,zinc);
@@ -169,7 +167,7 @@ function glass(group){
 
 // The board in the shared CAD is a solid envelope. Fit a matte housing,
 // a folded metal shoe and a short strain-relieved lead in gripper space.
-function wrist(arm){
+export function wrist(arm){
  const smooth=new Set();
  arm.group.traverse(o=>{
   if(o.userData.role!=='shell'||smooth.has(o.geometry))return;
@@ -198,14 +196,14 @@ function wrist(arm){
  arm.links.gripper_link.add(wire);
 }
 
-export function cab(scene,camera,{gap},{arm,photo}){
+export function cab(scene,camera,{gap},{arm,photo},copy){
  const {ground,air,distant}=harbour(scene);
  distant.position.x=-6;
  camera.position.set(0,8.53,0);
- camera.rotation.x=-.07;
+ camera.rotation.x=.012;
  const rig=parent(scene,15.4,.39,-25,-1.01);
  rig.scale.setScalar(47.5);
- wrist(arm);
+
  rig.add(arm.group);
  const yard=shop(scene);
  yard.box(15.3,.174,-25,4.8,.348,5.9,graphite);
@@ -220,18 +218,18 @@ export function cab(scene,camera,{gap},{arm,photo}){
   air.add(beam(x,14.6,-30.5,19,18,x<0?.42:-.69,[.28,.39,.53]));
  }
  yard.build();
- const line=['THE MODEL WENT '+gap.seconds+' SECONDS', 'WITHOUT A NEW PICTURE.'];
- const heading=freight(scene,[[line[0],2680,197],[line[1],2520,197]],4.17,11.01,-13.55,0,0x25465a);
+ const line=copy.lines;
+ const heading=freight(scene,[[line[0],2680,197],[line[1],1950,198]],4.17,12.42,-13.55,0,0x25465a);
  heading.scale.set(.96,.76,.82);
  const interior=parent(scene);
  fit(interior,camera);
- const wiper=glass(interior);
- const screen=monitor(interior,gap,photo);
- const print=printer(interior,gap);
+ const wiper=glass(interior,gap.check,copy);
+ const screen=monitor(interior,gap,photo,copy);
+ const print=printer(interior,copy);
  let old=-1,shown=null;
- return {ground,air,interior,duration:12100,label:line.join(' '),
+ return {ground,air,interior,duration:13200,label:[...line,gap.check.time,copy.check,copy.empty,copy.confidence].join(' '),
   pose(u){
-   const step=T.MathUtils.clamp((u-.032)/.931*gap.items.length,0,gap.items.length);
+   const step=T.MathUtils.clamp((u-.085)/.878*gap.items.length,0,gap.items.length);
    const n=Math.floor(step);
    const a=gap.items[Math.max(0,n-1)],b=gap.items[Math.min(n,gap.items.length-1)];
    const t=T.MathUtils.smoothstep(step-n,.16,1);
@@ -239,7 +237,7 @@ export function cab(scene,camera,{gap},{arm,photo}){
    // Travel with the final lift, after the last low search has cleared the jamb.
    const push=T.MathUtils.smoothstep(u,.945,1);
    camera.position.set(4.02*push,8.53,-3.05*push);
-   heading.position.set(4.17+camera.position.x,11.01,-13.55+camera.position.z);
+   heading.position.set(4.17+camera.position.x,12.42,-13.55+camera.position.z);
    fit(interior,camera);
    if(n!==old){print(n);old=n}
    if(shown!==(u===1)){shown=u===1;screen(shown)}

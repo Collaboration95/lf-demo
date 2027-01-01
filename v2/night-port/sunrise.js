@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {parent,panel,shop,freight,iron,graphite,rubber,crane,zinc,safety} from './yard.js';
+import {parent,panel,shop,freight,iron,graphite,rubber,zinc,safety} from './yard.js';
 import {sea,shoreline} from './sea.js';
-import {canvas,display} from './lettering.js';
+import {canvas,display,type} from './lettering.js';
 
 function door(root,x,y,z,c){
  const frame=parent(root,x,y,z);
@@ -58,36 +58,32 @@ function tag(root,image){
  }
  b.build();
 }
-function launch(scene,x,z,scale){
- const boat=parent(scene,x,.044,z,-.37);
- boat.scale.setScalar(scale);
- const b=shop(boat);
- b.box(0,.28,0,9.224,.55,2.91,graphite);
- b.box(0,.876,0,9.189,.732,2.933,0x5b2e19);
- b.box(0,1.291,0,9.24,.119,2.98,rubber);
- b.box(1.33,1.93,0,3.31,1.19,1.96,0x99917c);
- b.box(1.22,2.863,0,2.76,.764,2.05,iron);
- b.box(1.22,3.202,0,3.07,.105,2.212,0x70402c);
- for(let i=0;i<4;i++)b.box(.26+i*.61,2.911,1.029,.523,.431,.022,rubber);
- for(let i=-3;i<=3;i++){
-  b.disc(i*1.31,.907,1.478,.346,.176,rubber);b.disc(i*1.31,.907,1.571,.137,.028,graphite);
+function manifest(root,copy){
+ const c=canvas(3000,830);
+ c.fillStyle='#112632';c.fillRect(0,0,3000,830);
+ const x=[84,1081,1836],w=[893,685,1002];
+ copy.columns.forEach((word,i)=>type(c,word.toUpperCase(),x[i],145,[375,607,935][i],100,'#ffc474'));
+ copy.examples.forEach(({agent,did,saw},j)=>{
+  const y=197+j*208;
+  c.fillStyle='#779095';c.fillRect(49,y,2900,4);
+  [agent,did,saw].forEach((word,i)=>{
+    c.font='800 179px Barlow';c.fillStyle=i?'#f5f1da':'#9cf5e3';
+    c.fillText(word,x[i],y+154,w[i]);
+  });
+ });
+ const bank=shop(root);
+ bank.box(0,1.7,0,12.12,3.38,2.31,iron);
+ bank.box(0,1.7,1.139,11.98,3.33,.141,rubber);
+ panel(root,0,1.7,1.213,11.83,3.23,display(c));
+ for(let s of [-1,1]){
+   bank.box(5.999*s,1.69,1.207,.16,3.34,.16,graphite);
+   for(let j=0;j<8;j++)bank.disc(5.99*s,.167+j*.43,1.318,.031,.064,zinc);
  }
- b.pipe([1.11,3.179,0],[1.11,5.197,0],.045,iron);
- b.pipe([.39,4.262,0],[1.87,4.262,0],.039,iron);
- b.bulb(1.11,5.184,0,.093,.115,[1,.33,.019],1.314);
- b.box(-1.487,2.138,.26,.642,2.13,.661,graphite);
- b.box(.02,.779,1.52,9.19,.49,.11,[.166,.128,.114],3);
- for(let i=0;i<4;i++)b.box(.26+i*.61,2.911,1.048,.523,.431,.029,[.84,.561,.215],3);
- b.bulb(2.43,3.41,1.07,.243,.154,[.99,.57,.18],2.56);
- for(let i=-4;i<=4;i++)b.pipe([i,1.24,1.391],[i,1.91,1.391],.037,iron);
- b.pipe([-4,1.89,1.391],[4,1.89,1.391],.038,graphite);
- b.build();
+ bank.build();
 }
-
-export function sunrise(scene,camera,story,{qr}){
+export function sunrise(scene,camera,story,{qr},copy){
  const {ground,air}=sea(scene);
  shoreline(scene,2);
- launch(scene,-35.6,-65,1.14);
  const b=shop(scene);
  b.box(0,.278,1.54,67,.556,34.09,0x374043);
  for(let i=-6;i<5;i++)b.box(i*2.87,.56,-8.69,.032,.008,12,rubber);
@@ -101,20 +97,23 @@ export function sunrise(scene,camera,story,{qr}){
   b.box(x,.57,-10.352,1.25,.017,.092,0xbd7921);
  }
  for(let s of [-1,1]){
-  const x=-3.29+s*4.41;
+  const x=-3.45+s*4.47;
   b.box(x,.64,-9.63,.79,.16,.62,graphite);
-  b.pipe([x,.686,-9.63],[x,1.288,-9.63],.233,0xbb5d0b);
-  b.pipe([x,1.251,-9.63],[x,1.359,-9.63],.325,graphite);
+  b.pipe([x,.686,-9.63],[x,.891,-9.63],.233,0xbb5d0b);
+  b.pipe([x,.863,-9.63],[x,.964,-9.63],.325,graphite);
  }
  b.build();
- const lines=['START THE LOG IN HOUR ONE.','TRACE WHAT THE AGENT DOES AND SEES.'];
- freight(scene,[[lines[0],2440,188],[lines[1],2730,177]],-4.06,.563,-13.91,.021,0x163e51);
- door(scene,2.577,.563,-5.001,0x085467);
- const upper=door(scene,2.577,3.171,-5.001,0xa43e14);
+ const lines=copy.lines;
+ const desk=parent(scene,-4.37,.563,-14.25,.021);
+ desk.scale.set(.973,.759,1);
+ manifest(desk,copy);
+ freight(desk,[[lines[0],2760,200],[lines[1],2640,210]],0,3.41,0,0,0x124358);
+ door(scene,2.77,.563,-5.001,0x085467);
+ const upper=door(scene,2.77,3.171,-5.001,0xa43e14);
  tag(upper,qr);
  return {ground,air,dawn:1,duration:1600,label:lines.join(' '),pose(u){
   const t=1-T.MathUtils.smoothstep(u,0,1);
-  camera.position.set(-.92*t,4.41+.25*t,.14*t);
-  camera.rotation.set(-.011,-.053*t,0,'YXZ');
+  camera.position.set(-.92*t,4.92+.25*t,.14*t);
+  camera.rotation.set(-.046,-.053*t,0,'YXZ');
  }};
 }

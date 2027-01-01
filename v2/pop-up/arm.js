@@ -3,7 +3,7 @@ import {group, mesh, card, rect, flat, dot, line, lift, rad} from './paper.js';
 import {stock} from './studio.js';
 
 const fire=0xff6029, shade=0xad2614, light=0xff8a32, edge=0xffb867;
-const deep=0x112537, lake=0x297484, milk=0xd1f0e4;
+const deep=0x112537, lake=0x297484;
 
 function rivet(parent,x,y,z,r) {
   const g=group(parent,x,y,z);
@@ -42,28 +42,38 @@ function link(g,ax,ay,bx,by,z,width) {
   for(let i=0;i<3;i++) rect(arm,.026,l-.72-.108*i,.18,.56,.05,.012,shade,.02);
   for(let i=0;i<3;i++) rect(arm,.026,.7+.11*i,.18,.51,.057,.014,0xffbe6d,.02);
 }
-function claw(parent) {
-  const g=group(parent,3.33,5.1,.01);
-  g.rotation.z=.075;
-  const jaw=group(g,0,-1.6,0),fingers=[];
+export function claw(parent,x=3.33,y=5.1,tilt=.075) {
+  const g=group(parent,x,y,.01);
+  g.rotation.z=tilt;
+  // A side plate bolts onto the end of the arm. Only the narrow edge
+  // of the matte wrist camera projects beyond its supporting flange.
+  card(g,[[-.65,.4],[-.26,.64],[.53,.5],[.69,.11],[.54,-1.12],[-.52,-1.12],[-.79,-.46]],shade,.282,.2,edge);
+  card(g,[[-.7,.27],[-.32,.6],[.37,.49],[.57,.18],[.34,-1.06],[-.57,-1.16],[-.8,-.4]],fire,.497,.095,light);
+  card(g,[[-.7,.27],[-.32,.6],[-.46,-.35],[-.57,-1.16],[-.8,-.4]],light,.6,.033,edge);
+  card(g,[[.37,.49],[.57,.18],[.34,-1.06],[.07,-.97]],shade,.6,.033);
+  // A plain servo cover. A round bolt here, above the claw, looks like an eye.
+  const cover=group(g,-.13,-.27,.63);cover.rotation.z=-.05;
+  rect(cover,0,0,0,.66,1.16,.03,shade,.07,edge);
+  rect(cover,0,0,.034,.53,1.03,.028,light,.05,edge);
+  rect(cover,0,-.3,.064,.53,.022,.006,shade,.004);
+  const camera=group(g,.776,-.182,.269);camera.rotation.z=-.23;
+  rect(camera,0,0,0,.38,.91,.046,deep,.235,0x1e4450);
+  rect(camera,-.23,-.23,.243,.144,.51,.018,light,.051,edge);
+
+  // The fixed pad ends on x=0. The opposing pad pivots into that
+  // same plane, so the two inside edges meet along their whole length.
+  const moving=group(g,-.475,-.989,.484);
   for(const side of [-1,1]){
-    const j=group(jaw,side*.17,0,0);
-    j.scale.x=side; fingers.push({side,j});
-    card(j,[[.12,.33],[.63,.33],[.99,-.27],[.93,-1.36],[.69,-1.63],[.44,-1.63],[.43,-.71],[.08,-.26]],0x112233,.107,.14,0x81c3c4);
-    card(j,[[.18,.18],[.52,.18],[.84,-.34],[.8,-1.16],[.68,-1.34],[.65,-.57],[.14,-.12]],0x45979f,.27,.047,0x8db3b8);
-    rect(j,.44,-1.21,.255,.18,.84,.05,0x163440,.08,0x387887);
-    for(let k=0;k<5;k++)rect(j,.388,-.94-k*.133,.339,.12,.047,.01,milk,.012);
+    const jaw=side===-1?moving:group(g,.475,-.989,.382);
+    const finger=group(jaw);finger.scale.x=side;
+    card(finger,[[-.27,.15],[.147,.15],[.517,-.604],[.237,-1.61],[-.174,-2.273],[-.415,-2.273],[-.415,-1.55],[-.15,-1.401],[.052,-.748],[-.32,-.162]],deep,.027,.159,lake);
+    card(finger,[[-.14,.038],[.061,.038],[.37,-.634],[.101,-1.553],[-.193,-2.021],[-.199,-1.655],[.188,-.72]],0x4fabb2,.199,.043,0x9ad8d0);
+    rect(finger,-.365,-1.916,.185,.2,.737,.012,0x286372,.107,deep);
+    rect(finger,-.445,-1.916,.31,.034,.707,.006,deep,.021);
   }
-  rect(g,0,-.65,-.05,1.13,1.65,.12,deep,.21,0x425758);
-  rect(g,0,-1.42,.17,1.78,.64,.08,shade,.13,0xd78449);
-  rect(g,0,-1.33,.32,1.84,.52,.052,light,.097,edge);
-  rect(g,0,-1.29,.42,1.47,.12,.03,fire,.034);
-  card(g,[[-.72,.3],[-.49,.63],[.49,.63],[.72,.37],[.72,-.78],[.48,-1.08],[-.51,-1.08],[-.72,-.81]],fire,.32,.11,edge);
-  rect(g,0,-.81,.45,.8,.16,.04,shade,.028);
-  rivet(g,0,0,.445,.44);
   return theta=>{
-    const grasp=Math.sin(theta)/Math.sin(rad(59));
-    for(const {side,j} of fingers) j.rotation.z=side*(.235-.295*grasp);
+    const grasp=Math.min(1,Math.sin(theta)/Math.sin(rad(59)));
+    moving.rotation.z=-.61*(1-grasp);
   };
 }
 export function armPop(leaf) {

@@ -102,6 +102,14 @@ function desktop(scene,surface) {
 }
 
 const pageWidth=10, pageDepth=13.25;
+// Measure at a large size so sub-pixel book units don't round the advances.
+// A smaller font preserves both axes and the stroke weight of the type.
+export function fitType(ctx,str,width,size,font='Fraunces'){
+  ctx.font='800 100px '+font;
+  const metrics=ctx.measureText(str);
+  const span=Math.max(metrics.width,metrics.actualBoundingBoxLeft+metrics.actualBoundingBoxRight);
+  return Math.min(size,98*width/span);
+}
 function printedPage(left,lines,tint) {
   return paint(1440,1908,(c,w,h)=>{
     c.fillStyle=tint;c.fillRect(0,0,w,h);
@@ -112,13 +120,10 @@ function printedPage(left,lines,tint) {
     c.fillStyle=g;c.fillRect(0,0,w,h);
     c.save();
     c.scale(w/pageWidth,h/pageDepth);
-    // One type size and one aspect correction for the foreshortened page.
-    // Keep the letter shapes consistent, even on the longest line.
     c.translate(pageWidth/2,pageDepth/2);
-    c.scale(.93,1);
     c.textAlign='center';c.textBaseline='alphabetic';
-    c.font='800 1.38px Fraunces';
-    for(const [text,y,ink] of lines) {
+    for(const [text,y,ink,size=1.38,width=9] of lines) {
+      c.font='800 '+fitType(c,text,width,size)+'px Fraunces';
       c.fillStyle='#00181f';c.fillText(text,0,y+.021);
       c.fillStyle=ink;c.fillText(text,0,y);
     }

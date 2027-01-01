@@ -1,33 +1,23 @@
 import {finale} from './finale.js';
 import {alarm} from './bell.js';
 import {experiment} from './experiment.js';
-import {turn,victory} from './turn.js';
+import {victory} from './turn.js';
 import {machine} from './machine.js';
 import * as T from 'three';
 import {W,H,renderer,distance,prepareRobot} from './press.js';
-import {makeStrip} from './strip.js';
-import {hit,glide,pop,clamp} from './pen.js';
+import {origin,december,pile} from './origin.js';
+import copy from './copy.js';
+import {openLive} from '../lib/live.js';
+import story from '../../shared/story.json' with {type:'json'};
+import {clamp} from './pen.js';
 import {replay} from './replay.js';
 import {opening} from './opening.js';
 window.__ready=false;
-function signature({arm,gap}){
-  const s=makeStrip(arm,gap);
-  return {...s,duration:1490,alt:gap.moves+' robot moves, all completed. The model still had the same photo.',
-    draw(t,cam){
-      const pan=glide(t/.74),pull=glide(t/.754);
-      const x=(1-pan)*-645+Math.sin(pan*Math.PI)*42;
-      const y=366*(1-glide(t/.645))-46*Math.sin(pan*Math.PI);
-      cam.position.set(x,y,distance*(.31+.69*pull));
-      cam.rotation.z=-.04*(1-pan)-.075*Math.sin(pan*Math.PI);
-      s.drift.set(-x/640,-y/380);
-      hit(s.chant,1366,247,pop((t-.554)/.169));
-      hit(s.bubble,1297,1030,pop((t-.748)/.252));
-    }};
-}
-const pages=[opening,signature,turn,victory,machine,replay,alarm,experiment,finale];
+const pages=[origin,december,opening,pile,victory,machine,replay,alarm,experiment,finale];
+const screens={6:'runs',7:'check',8:'gap',9:'experiments'};
 window.__slides=pages.length;
-const [story,arm]=await Promise.all([
-  fetch('../../shared/story.json').then(r=>r.json()),prepareRobot(),
+const [arm]=await Promise.all([
+  prepareRobot(),
   document.fonts.load('100px Bangers'),document.fonts.load('100px Letter')
 ]);
 const {gap}=story;
@@ -36,9 +26,7 @@ async function picture(src){
   image.src=src;await image.decode();return image;
 }
 const [photo,logo,qr,tower]=await Promise.all([picture('../../'+gap.close.frames[0].src),picture('langfuse-icon.svg'),picture('qr.svg'),picture('../../'+story.final.items.at(-1).frames[0].src)]);
-const wrists=story.final.items.filter(m=>m.frames?.some(f=>f.camera==='wrist'));
-const photos=await Promise.all([wrists.at(-7),wrists.at(-6)].map(async m=>({time:m.time,img:await picture('../../'+m.frames.find(f=>f.camera==='wrist').src)})));
-const assets={arm,gap,story,photo,logo,qr,tower,photos};
+const assets={arm,gap,story,photo,logo,qr,tower};
 const scene=new T.Scene();
 const camera=new T.PerspectiveCamera(2*Math.atan(H/(2*distance))*180/Math.PI,W/H,5,16000);
 const canvas=renderer.domElement;
@@ -72,7 +60,9 @@ function load(i){
     });
     old.art?.dispose();cache.delete(id);
   }
-  const view=pages[i-1](assets);
+  const text=copy[i-1];
+  const view=pages[i-1]({...assets,text});
+  view.alt=Object.values(text).flat().filter(v=>typeof v==='string').join(' ');
   cache.set(i,view);
   return view;
 }
@@ -90,18 +80,19 @@ function step(now){
   if(elapsed<page.duration&&!blank)raf=requestAnimationFrame(step);
   else window.__ready=true;
 }
-function show(i){
+function show(i,resume=false){
   cancelAnimationFrame(raf);
   window.__ready=false;
   blank=i===0;last=0;
   if(!blank)n=Math.max(1,Math.min(i||1,pages.length));
   scene.clear();page=load(n);scene.add(page.group);
   canvas.setAttribute('aria-label',blank?'':page.alt);
-  elapsed=still()||blank?page.duration:0;
+  if(still())elapsed=page.duration;
+  else if(!blank&&!resume)elapsed=0;
   raf=requestAnimationFrame(step);
 }
-function jump(i){
-  history.replaceState(null,'','#'+i);show(i);
+function jump(i,resume=false){
+  history.replaceState(null,'','#'+i);show(i,resume);
 }
 addEventListener('visibilitychange',()=>{
   cancelAnimationFrame(raf);last=0;
@@ -110,16 +101,22 @@ addEventListener('visibilitychange',()=>{
 addEventListener('resize',render);
 function fromHash(){
   const id=location.hash.slice(1);
-  show(/^[0-9]$/.test(id)?Number(id):1);
+  show(/^(?:[0-9]|10)$/.test(id)?Number(id):1);
 }
 addEventListener('hashchange',fromHash);
 reduced.addEventListener('change',()=>show(blank?0:n));
 addEventListener('keydown',event=>{
   if(event.altKey||event.metaKey||event.ctrlKey)return;
   const k=event.key.toLowerCase();
+  if(k==='t')jump(10);
+  if(k==='l'&&!blank&&screens[n]&&!event.repeat){
+    cancelAnimationFrame(raf);elapsed=page.duration;render();window.__ready=true;
+    openLive(screens[n],{saved:event.shiftKey});
+  }
   if(k==='c')window.open('../../cockpit/','_blank','noopener');
   if(k==='f')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
-  if(/^\d$/.test(k)&&Number(k)<=pages.length)jump(blank&&k==='0'?n:Number(k));
+  if(k==='0'&&blank)jump(n,true);
+  else if(/^\d$/.test(k))jump(Number(k));
   if(k==='r')jump(n);
   const dir=['arrowleft','arrowup','pageup'].includes(k)?-1:['arrowright','arrowdown','pagedown',' '].includes(k)?1:0;
   if(dir){event.preventDefault();if(n+dir>0 && n+dir<=pages.length)jump(n+dir);else if(blank)jump(n);}

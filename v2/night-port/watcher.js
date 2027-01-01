@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {parent,shop,panel,graphite,iron,rubber,zinc,crane,safety} from './yard.js';
 import {sea,shoreline} from './sea.js';
-import {canvas,type,display,shade} from './lettering.js';
+import {canvas,type,display,shade,span} from './lettering.js';
 import {beam} from './light.js';
 
 function hull(scene,air){
@@ -64,80 +64,92 @@ function hull(scene,air){
   box(x,6.431,.069,1.16,.22,.45,graphite);
   bulb(x,6.335,.29,1,.061,[.7,.963,1.2],2.92);
  }
- box(0,16.62,-1.4,1.422,19.33,1.36,iron);
+ for(const center of [-10.48,10.48]){
+ box(center,16.62,-1.4,.74,19.33,1.36,iron);
  for(let j=0;j<16;j++){
-  box(0,8.74+j*.96,-.6,1.42,.086,.13,0x694a37);
-  for(let s of [-1,1])bar([s*.6,8.74+j*.96,-.47],[-s*.6,9.7+j*.96,-.47],.072,.075,zinc);
+  box(center,8.74+j*.96,-.6,.69,.086,.13,0x694a37);
+  for(let s of [-1,1])bar([center+s*.285,8.74+j*.96,-.47],[center-s*.285,9.7+j*.96,-.47],.072,.075,zinc);
+ }
  }
  build();
 }
-function slots(scene,row,side,tries){
- const group=parent(scene,side*15.81,7.12,-.48);
- const cols=row.of/tries;
+function slots(scene,calls,side,tries,copy){
+ const group=parent(scene,side*20.97,7.12,-.48);
+ const cols=calls.length/tries;
+ const correct=calls.filter(c=>c.right).length;
+ const litOrder=[];
+ const pitch=1.677;
  const banks=[shop(group),shop(group)];
- for(let i=0;i<row.of;i++){
-  const lit=i<row.right;
-  const x=(i%cols-(cols-1)*.5)*2.495,y=Math.floor(i/cols)*2.585+1.283;
+ for(let i=0;i<calls.length;i++){
+  const lit=calls[i].right;
+  const x=(Math.floor(i/tries)-(cols-1)*.5)*pitch,y=(tries-1-i%tries)*2.585+1.283;
   const b=banks[0];
-  b.box(x,y,-6.2,2.454,2.52,12.32,0x111b21);
-  b.box(x,y,-.037,2.39,2.46,.107,lit?0x29433f:0x36536a);
+  b.box(x,y,-6.2,1.65,2.52,12.32,0x111b21);
+  b.box(x,y,-.037,1.61,2.46,.107,0x45667d);
   for(let s of [-1,1]){
-   b.box(x+s*1.146,y,.042,.143,2.47,.193,0x40515b);
-   b.box(x,y+s*1.178,.065,2.21,.122,.165,iron);
-   for(let v of [.25,.87])b.pipe([x+s*v,y-1.09,.053],[x+s*v,y+1.09,.053],.047,iron);
-   for(let j of [-1,1])b.box(x+s*1.14,y+j*1.145,.18,.128,.131,.022,zinc);
+   b.box(x+s*.764,y,.042,.143,2.47,.193,0x40515b);
+   b.box(x,y+s*1.178,.065,1.47,.122,.165,iron);
+   for(let v of [.17,.55])b.pipe([x+s*v,y-1.09,.053],[x+s*v,y+1.09,.053],.047,iron);
+   for(let j of [-1,1])b.box(x+s*.762,y+j*1.145,.18,.128,.131,.022,zinc);
   }
   if(lit){
+   litOrder.push(i);
    const bulb=banks[1],tint=side===1?[.16,.878,.72]:[1,.579,.157];
-   bulb.box(x,y,.167,2.107,2.174,.06,tint,3);
-   for(let j=-2;j<=2;j++)bulb.box(x+j*.411,y,.206,.058,2.15,.027,tint.map(v=>v*.675),3);
-   bulb.glow(x,y,.286,4.58,4.58,...tint.map(v=>v*.44));
-   bulb.box(x,y+.963,.211,1.99,.176,.063,tint.map(v=>v*1.41),3);
+   bulb.box(x,y,.167,1.39,2.174,.06,tint,3);
+   for(let j=-2;j<=2;j++)bulb.box(x+j*.272,y,.206,.058,2.15,.027,tint.map(v=>v*.675),3);
+   bulb.glow(x,y,.286,3.52,4.41,...tint.map(v=>v*.44));
+   bulb.box(x,y+.963,.211,1.32,.176,.063,tint.map(v=>v*1.41),3);
   }
  }
  for(let b of banks)b.build();
- const score=canvas(1728,333);
- score.fillStyle='#0e1a1d';score.fillRect(0,0,1728,333);
- const left=row.version==='trace',color=left?'#ffac49':'#67ffce';
- if(left)type(score,'TRACE ONLY',67,218,650,113,'#fff7df');
- else{
-  type(score,'TRACE + THREE LINES',65,147,737,89,'#fff7df');
-  type(score,'NO SCORES',71,267,435,77,'#d8e9ef');
- }
- type(score,String(row.right),left?964:875,271,left?153:261,213,color);
- type(score,'/ '+row.of,1154,253,275,164,'#c5d9dc');
- type(score,'RIGHT',1470,230,219,91,'#e2f1dd');
- for(let k=0;k<333;k+=6){score.fillStyle='#001c242b';score.fillRect(0,k,1728,2)}
- panel(group,0,15.73,.368,30.071,5.491,display(score));
+ const score=canvas(1320,360);
+ score.fillStyle='#0e1a1d';score.fillRect(0,0,1320,360);
+ const color=side===1?'#67ffce':'#ffac49';
+ const label=copy.labels[side+1].toUpperCase();
+ const width=[562,1096,1164][side+1];
+ type(score,label,(1320-width)/2,127,width,97,'#fff7df');
+ type(score,String(correct),side===1?50:183,315,side===1?227:107,143,color);
+ type(score,'/ '+calls.length,324,309,259,107,'#e1f0ef');
+ type(score,copy.right.toUpperCase(),624,298,266,74,'#e2f1dd');
+ if(side===1)type(score,copy.omitted.toUpperCase(),925,296,350,70,'#ffeeaf');
+ for(let k=0;k<360;k+=6){score.fillStyle='#001c242b';score.fillRect(0,k,1320,2)}
+ panel(group,0,15.73,.368,20.13,5.49,display(score));
  const lights=group.children.filter(o=>o.isInstancedMesh&&o.geometry.attributes.enamel?.array[3]===3);
  const halo=group.children.find(o=>o.geometry.attributes.hue);
  return u=>{
-  const n=Math.round(u*row.right);
+  const n=litOrder.filter(i=>i<u*calls.length).length;
   for(const mesh of lights)mesh.count=n*7;
   halo.count=n;
  };
 }
-export function watcher(scene,camera,story){
+export function watcher(scene,camera,story,media,copy){
  const {air,ground}=sea(scene);
  shoreline(scene);
  const ship=parent(scene,0,0,-60);
  hull(ship,air);
- const rows=['trace','definition'].map(v=>story.eval.table.find(r=>r.version===v));
- const reveal=rows.map((r,i)=>slots(ship,r,i?1:-1,story.eval.tries));
+ // Only the moments before the handoff asked for handing control to the model.
+ // Each column is a moment. One container per try, in recorded order.
+ const rows=['trace','scores','definition'].map(version=>story.eval.calls
+   .filter(c=>c.version===version&&c.at<story.human_call.at)
+   .sort((a,b)=>a.at.localeCompare(b.at)||a.try-b.try));
+ const reveal=rows.map((calls,i)=>slots(ship,calls,i-1,story.eval.tries,copy));
  const header=canvas(3648,334);
  header.fillStyle='#152e3a';header.fillRect(0,0,3648,334);
- const line='DID THE WATCHER SAY TO GIVE THE MODEL CONTROL?';
- header.letterSpacing='4px';type(header,line,120,232,3408,155,'#fff8e1');
+ const line=copy.line.toUpperCase();
+ header.letterSpacing='4px';type(header,line,120,170,3408,128,'#fff8e1');
+ header.letterSpacing='2px';
+ const trials=copy.trials.toUpperCase(),wide=span(trials,82,2400);
+ type(header,trials,1824-wide/2,291,wide,82,'#ffca6b');
  for(let i=0;i<3648;i+=17){header.fillStyle='#05182727';header.fillRect(i,0,3,334)}
  panel(ship,0,29.48,-.441,62.8,5.53,display(header));
  const paint=canvas(3592,280);
  paint.fillStyle='#182b37';paint.fillRect(0,0,3592,280);
- const rule='I EXPLAINED MOVES PER LOOK.',caveat='MY GRADING RULE SAID MUCH THE SAME THING.';
- type(paint,rule,58,190,1340,109,'#ffca6b');type(paint,caveat,1470,190,2061,109,'#fff8e9');
+ const rule=copy.rule.toUpperCase(),caveat=copy.caveat.toUpperCase();
+ type(paint,rule,58,190,1650,109,'#ffca6b');type(paint,caveat,1770,190,1760,109,'#fff8e9');
  shade(paint,3592,280,.184);
  panel(ship,0,3.821,-.478,63.41,4.64,display(paint));
  camera.fov=36;camera.updateProjectionMatrix();
- return {ground,air,dawn:.64,fill:.64,duration:1640,label:line+' '+rows.map(r=>r.label+' '+r.right+' of '+r.of).join('. ')+'. '+rule+' '+caveat,pose(u){
+ return {ground,air,dawn:.64,fill:.64,duration:1640,label:line+' '+copy.trials+'. '+rows.map((r,i)=>copy.labels[i]+' '+r.filter(c=>c.right).length+'/'+r.length).join('. ')+'. '+rule+' '+caveat,pose(u){
   const p=T.MathUtils.smoothstep(u,0,1);
   camera.position.set(6.18+4.171*(1-p),10.78,6.53+6.644*(1-p));
   camera.rotation.set(.078,.074+.057*(1-p),-.008,'YXZ');

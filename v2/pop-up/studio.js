@@ -194,7 +194,7 @@ export function studio() {
     }
     camera.aspect=aspect;
     camera.updateProjectionMatrix();
-    const dist=(35.65+4*(1-open))*Math.max(1,(16/9)/aspect);
+    const dist=(37.05+4*(1-open))*Math.max(1,(16/9)/aspect);
     const angle=T.MathUtils.degToRad(48.5+14*(1-open));
     const up=.15+2*(1-open);
     camera.position.set(0,dist*Math.sin(angle)+up,dist*Math.cos(angle));

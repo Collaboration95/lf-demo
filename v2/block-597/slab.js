@@ -1,4 +1,3 @@
-import * as T from 'three';
 import {rand,pick,pi} from './model.js';
 
 const chalk='#fff6d9', milk='#fffce9', peach='#ffac74', green='#75c7ad', lagoon='#247d81', teal='#155466';
@@ -9,7 +8,7 @@ const start=xAt(0)-.68,end=xAt(43)+.68;
 const center=(start+end)/2;
 const long=end-start;
 
-function blockNumber(n) {
+function blockNumber(n,caption) {
   const c=document.createElement('canvas'); c.width=900;c.height=650;
   const g=c.getContext('2d');
   g.fillStyle='#103e55';
@@ -18,7 +17,7 @@ function blockNumber(n) {
   g.fillText(n,450,270,850);
   g.font='800 219px "Avenir Next Condensed","Arial Black",sans-serif';
   g.fillStyle='#136370';
-  g.fillText('MOVES',450,555,826);
+  g.fillText(caption,450,555,826);
   return c;
 }
 
@@ -47,7 +46,7 @@ function mural(){
   return c;
 }
 
-export function slab(M,day){
+export function slab(M,day,caption,opening=false){
   const {box,rod,fade,paint,leaf}=M;
   const towerW=4*pitch+.05;
   box(chalk,center,(roof+base)/2,-3.58,long,roof-base,7.16);
@@ -132,12 +131,12 @@ export function slab(M,day){
   const fullW=towerW+.1;
   box('#ffbc85',start+fullW*.5,roof-H*2,.22,fullW,4*H,.48);
   box(chalk,start+fullW*.5,roof-H*2,.469,fullW-.38,4*H-.12,.08);
-  paint(blockNumber(day.moves.length),start+fullW*.5,roof-1.87*H,.525,fullW-.53,3.26);
+  paint(blockNumber(day.moves.length,caption),start+fullW*.5,roof-1.87*H,.525,fullW-.53,3.26);
   for(let i=0;i<3;i++)box([peach,green,lagoon][i],start+fullW*.5,roof-3.54*H-i*.166,.519,fullW-.38,.17,.02);
   box(milk,start+fullW*.5,roof+.085,.26,fullW+.22,.17,.92);
   for (const {floor,slots,offset} of day.floors){
     const y=roof-(floor+.5)*H;
-    const focus=slots[0].focus;
+    const focus=!opening && slots[0].focus;
     const left=floor<4?start+fullW:start;
     const band=focus?'#f75a2a':[2,7,8,12].includes(floor)?'#fec398':'#ace0c5';
     for(let k=0;k<4;k++){

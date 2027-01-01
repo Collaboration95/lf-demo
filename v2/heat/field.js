@@ -144,7 +144,7 @@ export function makeField(renderer, day) {
     .map(r => new T.Vector3(r.x, r.count * rise, r.z));
   const material = new T.ShaderMaterial({
     uniforms:{
-      reveal:{value:1}, underlay:{value:0}, burn:{value:-1}, stageHeight:{value:540}, circuit:{value:null}, etch:{value:-1},
+      burn:{value:-1}, stageHeight:{value:540}, circuit:{value:null}, etch:{value:-1},
       marks:{value:marks},
       peakAt:{value:new T.Vector3(day.peak.x,day.peak.count*rise,day.peak.z)},
       survey:{value:map.texture},span:{value:extent},rise:{value:rise},
@@ -174,7 +174,7 @@ export function makeField(renderer, day) {
     varying vec2 st;
     uniform sampler2D survey;
     uniform float highest,rise,span;
-    uniform float reveal, burn, etch, underlay;
+    uniform float burn, etch;
     uniform sampler2D circuit;
     varying vec4 nearby;
     varying vec2 screen;
@@ -215,8 +215,6 @@ export function makeField(renderer, day) {
       float wash=exp(-length(projected*vec2(.97,1.6))/400.);
       color+=vec3(1.,.25,.04)*halo*.50+vec3(.19,.024,.09)*wash;
       color+=vec3(.91,.63,.09)*exp(-length(projected)*.022)*.35;
-      float front=(reveal*1.35-.15-t);
-      color+=vec3(.7,.37,.11)*exp(-front*front*250.)*smoothstep(.05,.11,t)*(.43+line*.54);
       color+=vec3(.25,.06,.02)*exp(-length(nearby.xy)*.013);
       color+=vec3(.21,.02,.09)*exp(-length(nearby.zw)*.014);
       if(burn>=0.){
@@ -240,11 +238,6 @@ export function makeField(renderer, day) {
         color=vec3(.054,.039,.081)+vec3(.15,.112,.34)*paper*smoothstep(.0,.2,t);
         color+=paths*(.69+.46*light+.47*pulse);
         color+=paths*paths*.18;
-      }
-      if(underlay>0.){
-        float fall=(1.-smoothstep(-165.,30.,screen.y));
-        float boundary=max(abs(st.x-.5),abs(st.y-.5));
-        color=mix(vec3(.063,.047,.094),color,(.06+.94*fall)*(1.-smoothstep(.435,.495,boundary)));
       }
       color+=grain*.035;
       gl_FragColor=vec4(color,1.);

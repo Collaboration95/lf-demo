@@ -1,22 +1,23 @@
 import * as T from 'three';
-import {section,aim,fade} from './tools.js';
+import {section,aim,fade,line} from './tools.js';
 
-export function replay({camera,story,day,field,tool}) {
-  const {open,close,items,seconds}=story.gap;
+export function replay({camera,story,day,field,tool},c) {
+  const {close,items}=story.gap;
   const root=section('replay',`
-    <h1><strong></strong> <span></span><br>on one picture.</h1>
+    <h1><strong></strong> <span></span>${line(c.still,789)}</h1>
+    <div class="check">${line(c.check,760)}${line(c.finding,760,'finding')}</div>
     <div class="film">
-      <div class="moment"></div>
-      <div class="print"><span>picture not shown</span><img alt="The next overhead picture sent to the model" src="../../${close.frames[0].src}"></div>
-      <div class="wait"></div>
+      <div class="moment">${line(c.previous,550)}${line(c.newPhoto,550)}</div>
+      <div class="print">${line(c.hidden,480)}<img alt="${c.alt}" src="../../${close.frames[0].src}"></div>
+      <div class="wait">${line(c.heating,762)}${line(c.elapsed,762)}</div>
     </div>
     <div class="log"></div>`);
   const [count,unit]=root.querySelector('h1').children;
   const log=root.querySelector('.log');
-  const rows=items.map(({time,why,state})=>{
+  const rows=c.rows.map(values=>{
     const row=document.createElement('div');
     row.className='row';
-    for(const value of [time,why,state]){
+    for(const value of values){
       const cell=document.createElement('span');
       cell.textContent=value;
       row.append(cell);
@@ -25,6 +26,7 @@ export function replay({camera,story,day,field,tool}) {
   });
   const photo=root.querySelector('img');
   const moment=root.querySelector('.moment'), wait=root.querySelector('.wait');
+  const moments=[...moment.children], captions=[...wait.children];
   const {arm,mount}=tool;
   const floor=new T.Mesh(new T.PlaneGeometry(1.3,1.3),new T.ShadowMaterial({opacity:.39}));
   floor.rotation.x=-Math.PI/2;
@@ -43,7 +45,7 @@ export function replay({camera,story,day,field,tool}) {
   const duration=12500;
   // Keep the recorded intervals, with a short hold on the first picture
   // before the first move and on the new picture at the end.
-  const cue=items.map(r=>.055+.875*(r.at-items[0].at)/(close.at-items[0].at));
+  const cue=items.map(r=>.099+.831*(r.at-items[0].at)/(close.at-items[0].at));
   let last=-1;
   function draw(t){
     let i=cue.findIndex(c=>c>t);
@@ -54,14 +56,14 @@ export function replay({camera,story,day,field,tool}) {
     const done=t>=.93;
     if(last!==i+Number(done)){
       count.textContent=i;
-      unit.textContent=i===1?'move':'moves';
+      unit.textContent=i===1?c.one:c.many;
       log.replaceChildren(...rows.slice(Math.max(0,i-5),i));
       photo.hidden=!done;
-      moment.textContent=done?'Next picture  '+close.time:'Last picture  '+open.time;
-      wait.textContent=done?seconds+' seconds later.':'';
+      moment.replaceChildren(moments[+done]);
+      wait.replaceChildren(captions[+done]);
       last=i+Number(done);
     }
-    const q=(i+u)/items.length;
+    const q=done?0:i/items.length;
     const p=day.peak, approach=1-fade(t,0,.09);
     texture.burn.value=q;
     // A slight orbit when the gripper parks keeps both fingertips in view.

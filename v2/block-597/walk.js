@@ -1,19 +1,24 @@
+import {fill,lettering} from './words.js';
 import * as T from 'three';
 import {pi,model,pick,rand} from './model.js';
-import {kit,view,daylight,print,type,teal,ink,cream,milk,fire,jade,clamp,ease} from './kit.js';
+import {kit,view,daylight,print,type,teal,ink,cream,milk,fire,clamp,ease} from './kit.js';
 import {tree,hedge,skyline} from './surroundings.js';
 import {slab} from './slab.js';
 
-export function post({M,scene,camera,story,title,section}){
+export function post({M,scene,camera,story,title,section,words}){
   daylight(scene,story.runs.at(-1).to,14,-1);
   const {box,rod,paint,fade}=M;
   const {tiles,soft,tube,pot,pipe}=kit(M);
-  title.textContent='Three lines changed what the watcher said.';
-  const answer=document.createElement('div');answer.className='answer';
-  const comparison=['trace','definition'].map(key=>story.eval.table.find(row=>row.version===key));
+  title.textContent=words.title;
+  const comparison=['trace','scores','definition'].map(version=>{
+    const row=story.eval.table.find(r=>r.version===version);
+    const calls=story.eval.calls.filter(c=>c.version===version && c.at<story.eval.human)
+      .sort((a,b)=>a.at.localeCompare(b.at)||a.try-b.try);
+    if(calls.length!==row.of || calls.filter(c=>c.right).length!==row.right)throw Error('Watcher results changed');
+    return {...row,calls};
+  });
   const moments=comparison[0].of/story.eval.tries;
-  answer.innerHTML='I wanted <strong>“Let the model pick each move”</strong> at the same '+moments+' moments, '+story.eval.tries+' tries each.';
-  section.append(answer);
+  lettering(section,'answer',fill(words.answer,{moments,tries:story.eval.tries}));
   const y=-4.72;
   box('#ffdfad',0,.13,-1.6,31,14,.57);
   tiles(-13,y,-1.297,26,7.02,.776,['#9bd5c2','#91cdb9','#9fd6c2']);
@@ -29,81 +34,83 @@ export function post({M,scene,camera,story,title,section}){
     pot(d*9.517,y+.02,1.371,1.262,d<0?'#c85829':teal,true);
     pot(d*8.617,y+.02,1.995,.577,'#df7b45');
   }
-  const columns=10,doors=[];
+  // A half-row represents five independent tries at one moment.
+  // The brass divider separates the two moments in each row.
+  const columns=2*story.eval.tries,doors=[];
+  const hinge=new T.BoxGeometry(.463,.481,.046);
+  const post=new T.MeshStandardMaterial({color:fire,roughness:.78});
+  const open=new T.InstancedMesh(hinge,post,comparison.reduce((sum,row)=>sum+row.right,0));
+  open.castShadow=open.receiveShadow=true;open.frustumCulled=false;scene.add(open);
   for(const [bank,row] of comparison.entries()){
-    const cx=(bank?1:-1)*4.245;
-    const top=2.38;
-    const w=8.181,h=5.816,mid=top-h*.5;
+    const cx=(bank-1)*5.741;
+    const top=2.49,w=5.594,h=5.904,mid=top-h*.5;
     soft(ink,cx,mid,-.396,w,h,1.278,.105);
     box('#0a5463',cx,mid,.234,w-.127,h-.13,.096);
-    soft('#f7f4da',cx,top-.849,.334,w-.133,1.551,.187,.057);
+    soft('#f7f4da',cx,top-1.102,.334,w-.133,2.112,.187,.057);
     soft(teal,cx,top-.003,-.296,w+.152,.137,1.666,.05);
-    const c=print(1664,320,g=>{
-      type(g,row.right,194,163,256,337,'#ad2811');
-      type(g,'of '+row.of,506,190,143,285,ink,800);
-      g.fillStyle=teal;g.fillRect(703,34,10,249);
-      if(bank){
-        type(g,'Trace + score definition',1188,93,101,810);
-        type(g,'No scores',1188,228,105,789,'#884623',800);
-      }else type(g,'Trace alone',1188,154,143,787);
+    const c=print(1130,427,g=>{
+      g.textAlign='right';type(g,row.right,500,138,211,333,'#ad2811');g.textAlign='left';
+      type(g,fill(words.outOf,{total:row.of}),548,150,135,435,ink,800);g.textAlign='center';
+      const [a,b]=words.labels[bank];
+      type(g,a,565,b?271:310,110,1046);
+      if(b)type(g,b,565,366,99,1026,'#874225',800);
     });
-    paint(c,cx,top-.873,.437,w-.253,1.511);
-    const cw=.793,ch=.661;
-    for(let i=0;i<row.of;i++){
-      const x=cx+(i%columns-(columns-1)/2)*cw;
-      const y=top-2.041-Math.floor(i/columns)*ch;
-      box('#113947',x,y,.306,cw-.027,ch-.027,.067);
-      // Closed boxes have a nickel slot, a key and a thumb tab. Open
-      // boxes hold mail behind the door, with one letter for each right call.
-      if(i<row.right){
-        box('#e14b21',x,y,.356,cw-.069,ch-.065,.064);
-        box('#ffdf86',x,y+.034,.435,.621,.426,.04);
-        for(let d of [-1,1])rod('#b46728',[x+d*.304,y+.237,.473],[x,y+.021,.473],.014);
-        const g=new T.Group();
-        const b=model(g);scene.add(g);g.position.set(x,y-.292,.517);
-        b.box(fire,0,.29,0,.739,.588,.057);
-        b.box('#ffad63',0,.54,-.051,.629,.055,.059);
-        b.box('#ffa848',0,.297,-.041,.583,.076,.029);
-        b.finish();doors.push({g,i,bank});
+    paint(c,cx,top-1.107,.437,w-.25,2.017).receiveShadow=false;
+    const cw=.525,ch=.574;
+    for(const [i,call] of row.calls.entries()){
+      const x=cx+(i%columns-(columns-1)/2)*cw+(i%columns<story.eval.tries?-.036:.036);
+      const y=top-2.555-Math.floor(i/columns)*ch;
+      box('#113947',x,y,.306,cw-.017,ch-.021,.067);
+      if(call.right){
+        box('#e14b21',x,y,.356,cw-.042,ch-.044,.064);
+        box('#ffe180',x,y+.034,.435,.426,.326,.04);
+        for(let d of [-1,1])rod('#9b511b',[x+d*.207,y+.179,.473],[x,y+.021,.473],.012);
+        doors.push({x,y,i,bank});
       }else{
-        box('#7abdaa',x,y,.355,cw-.043,ch-.037,.087);
-        box('#b7dccc',x,y-.019,.402,cw-.082,ch-.106,.033);
-        box('#547b77',x,y+.111,.428,.569,.091,.026);
-        box('#304d54',x,y+.101,.446,.508,.048,.021);
-        box(cream,x,y+.163,.452,.574,.031,.087);
-        tube('#426268',x+.192,y-.123,.436,.081,.054,pi/2);
-        tube('#ffe3a2',x+.192,y-.123,.473,.054,.021,pi/2);
-        box(ink,x+.192,y-.127,.497,.017,.068,.022);
+        box('#70bba8',x,y,.355,cw-.033,ch-.026,.087);
+        box('#b7dccc',x,y-.019,.402,cw-.072,ch-.106,.033);
+        box('#547b77',x,y+.091,.428,.386,.081,.026);
+        box('#304d54',x,y+.076,.446,.347,.049,.021);
+        box(cream,x,y+.144,.452,.404,.031,.087);
+        box('#52837f',x+.082,y-.136,.433,.117,.042,.047);
       }
-      for(let d of [-1,1])box('#e4b870',x+d*.256,y-.287,.544,.108,.064,.064);
+      for(let d of [-1,1])box('#e4b870',x+d*.16,y-.251,.512,.086,.047,.061);
     }
+    box('#ffb550',cx,-1.497,.381,.046,3.461,.067);
     for(let d of [-1,1]){
-      box(ink,cx+d*3.541,y+.677,-.107,.369,1.451,.546);
-      box(teal,cx+d*3.541,y+.101,-.137,.477,.211,.716);
+      box(ink,cx+d*2.293,y+.677,-.107,.369,1.451,.546);
+      box(teal,cx+d*2.293,y+.101,-.137,.477,.211,.716);
     }
-    fade(cx,y+.022,.217,10.69,3.29,.75);
+    fade(cx,y+.022,.217,7.27,3.29,.75);
   }
   soft('#105e69',0,-4.058,.856,15.48,1.023,.329,.05,0,0,0,'enamel');
-  paint(print(2952,192,g=>type(g,'My definition nearly gave away how I’d mark the answer.',1476,92,127,2820,milk,800)),0,-4.048,1.038,14.966,.931).receiveShadow=false;
+  paint(print(2952,192,g=>type(g,words.caveat,1476,92,127,2820,milk,800)),0,-4.048,1.038,14.966,.931).receiveShadow=false;
+  const unit=new T.Object3D();
   return p=>{
     const f=1-ease(p);
     view(camera,7+f*5,-f*6,0,0,0,1+f*.083);
-    for(const {g,i,bank} of doors)g.rotation.x=ease(clamp((p-.18*bank-.014*i)/.287))*1.624;
+    doors.forEach(({x,y,i,bank},k)=>{
+      const a=ease(clamp((p-.161*bank-.0065*i)/.272))*1.629;
+      unit.rotation.x=a;
+      unit.position.set(x,y-.242+.241*Math.cos(a),.517+.241*Math.sin(a));
+      unit.updateMatrix();open.setMatrixAt(k,unit.matrix);
+    });
+    open.instanceMatrix.needsUpdate=true;
   };
 }
 
 import {sky} from './sky.js';
-export function exit({M,scene,camera,story,title,day,section,assets}){
-  const {box,paint,rod,fade,puff,leaf}=M;
-  const {soft,tube,pot,pipe}=kit(M);
+export function exit({M,scene,camera,story,title,day,section,assets,talk,words}){
+  const {box,paint,fade,leaf}=M;
+  const {soft,pot}=kit(M);
   const y=-3.66,sign=5.166;
   const sun=daylight(scene,story.runs.at(-1).to,23,-1);
   sun.position.set(-27,12,11);
   scene.background.dispose();sky(scene,true);
-  title.innerHTML='From hour one, trace each<br>move with <strong>what the agent saw.</strong>';
+  title.innerHTML=words.title;
   const qr=assets.qr;section.append(qr);
   const group=new T.Group();scene.add(group);
-  const tiny=model(group);slab(tiny,day);
+  const tiny=model(group);slab(tiny,day,words.endWall);
   tiny.finish();
   group.scale.setScalar(.253);
   group.position.set(-2.01,y+.038,-4.613);group.rotation.y=.295;
@@ -131,31 +138,35 @@ export function exit({M,scene,camera,story,title,day,section,assets}){
   box(cream,-3.049,y+1.554,1.581,17.93,.062,.112);
   hedge(M,-7.652,y+.042,1.999,7.785,.803);
   hedge(M,.091,y+.042,1.978,1.996,.856);
-  for(let [x,z,h] of [[-10.44,2.481,4.758],[-8.993,.71,2.838],[-5.856,-.907,1.871],[.046,1.139,3.273],[9.809,.773,6.158],[-10.433,9.161,4.28]])
+  for(let [x,z,h] of [[-10.44,2.481,4.758],[-8.993,.71,2.838],[-5.856,-.907,1.871],[.046,1.139,3.273],[9.809,.773,6.158],[-11.663,9.161,3.82]])
     tree(M,x,y,z,h);
-  hedge(M,-7.253,y+.134,6.087,8.1,1.989);
+  hedge(M,-7.253,y+.134,6.087,8.1,.813);
   hedge(M,7.21,y+.024,6.737,7.259,1.34);
   for(let i=0;i<69;i++){
     const x=rand(-7.24,5.331),z=rand(3.27,12.64);
     leaf(pick(['#c77b37','#ffd135','#ec6b5c']),x,y+.135,z,rand(.043,.131),.027,rand(.039,.114),0,rand(0,pi));
   }
-  // Bicycle leant against a pillar: metal mudguard, chain and rattan crate.
-  const b=new T.Group();scene.add(b);b.position.set(-5.53,y+.052,1.85);
-  const bike=model(b);
-  for(let a of [-.685,.685]){
-    for(let i=0;i<36;i++){
-      const u=i*pi/18,v=u+pi/18;
-      bike.rod(ink,[a+.412*Math.cos(u),.431+.412*Math.sin(u),0],[a+.412*Math.cos(v),.431+.412*Math.sin(v),0],.029);
-      if(i%3===0)bike.rod(cream,[a,.431,0],[a+.408*Math.cos(u),.431+.408*Math.sin(u),0],.008);
-    }
+  // A directory on the covered walk, in front of the same numbered slab.
+  const cx=-3.96,cy=-1.29;
+  for(const d of [-1,1]){
+    box(ink,cx+4.35*d,y+1.04,3.641,.17,2.08,.211);
+    box(cream,cx+4.35*d,y+.172,3.641,.324,.338,.42);
   }
-  for(let [a,c] of [[[-.685,.431],[-.192,.896]],[[-.192,.896],[.052,.387]],[[.052,.387],[-.685,.431]],[[.052,.387],[.483,.962]],[[.483,.962],[-.192,.896]],[[.685,.431],[.39,1.198]]])
-    bike.rod(fire,[...a,.045],[...c,.045],.033);
-  bike.rod(ink,[-.266,1.017,0],[-.192,.896,0],.024);
-  bike.box(ink,-.253,1.027,0,.289,.071,.178);
-  bike.rod(ink,[.39,1.198,-.197],[.39,1.198,.239],.027);
-  for(let j=0;j<4;j++)bike.box('#b47130',.767,.979+j*.068,.013,.41+j*.025,.061,.428);
-  bike.finish();
+  soft(ink,cx,cy,3.74,10.275,3.567,.304,.098);
+  soft(cream,cx,cy,3.93,10.086,3.366,.135,.075,0,0,0,'enamel');
+  const directory=print(2024,670,g=>{
+    g.fillStyle='#07515a';g.fillRect(0,0,2024,165);
+    const table=[words.columns,...talk.any_agent.map(row=>words.row.map(t=>fill(t,row)))];
+    for(const [i,row] of table.entries()){
+      for(let [j,line] of row.entries()){
+        type(g,line,[399,1067,1694][j],82+167*i,i?102:96,j===0?687:556,i?(j===0?ink:'#8e3017'):milk,i&&j?800:1000);
+      }
+      if(i>1){g.fillStyle='#d4af77';g.fillRect(32,i*167,1960,4)}
+    }
+    g.fillStyle='#d4af77';
+    for(let x of [755,1378])g.fillRect(x,165,4,490);
+  });
+  paint(directory,cx,cy,4.013,10.005,3.311).receiveShadow=false;
   // White enamel sign, a cap of green roof tiles and the block address.
   for(let d of [-1,1]){
     box(ink,sign+2.97*d,y+3.867,4.354,.266,7.697,.328);

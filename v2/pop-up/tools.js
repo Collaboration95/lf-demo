@@ -1,11 +1,14 @@
 import * as T from 'three';
-import {mesh,rect,card,group,dot} from './paper.js';
+import {mesh,rect,card,group,dot,fitType} from './paper.js';
 import {stock,paint} from './studio.js';
 
 export const white='#f8fff2',dark='#10233c',gold='#ffcf65',red='#b62a15';
-export const clamp=t=>T.MathUtils.clamp(t,0,1);
+export function fill(template,values){
+  if(Array.isArray(template))return template.map(s=>fill(s,values));
+  return template.replace(/\{(\w+)\}/g,(token,key)=>values[key]??token);
+}
 export const ease=(t,a=0,b=1)=>T.MathUtils.smoothstep(t,a,b);
-export const copy=(first,second,color=white,accent=color)=>[
+export const couplet=(first,second,color=white,accent=color)=>[
   [first,4.10,color],[second,5.55,accent]
 ];
 export function print(p,x,y,z,w,h,draw,scale=148){
@@ -18,8 +21,8 @@ export function print(p,x,y,z,w,h,draw,scale=148){
 }
 export function letter(c,str,x,y,w,size,col=dark,font='Fraunces'){
   c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;
-  c.font='800 '+size+'px '+font;
-  c.fillText(str,x,y,w);
+  c.font='800 '+fitType(c,str,w,size,font)+'px '+font;
+  c.fillText(str,x,y);
 }
 export function text(p,x,y,z,str,w,size,col,font){
   const h=size*1.5;
@@ -40,13 +43,16 @@ export function corners(g,w,h,z,col=0x132437){
   }
 }
 const pictures=new Map();
-export async function preload(src){
+export async function preload(src,crop){
   const t=await new T.TextureLoader().loadAsync(src);
   if(src==='./qr.svg'){
     // The original uses only a viewBox. Give the texture an integral
     // number of pixels per module, including the existing white border.
     const qr=paint(1025,1025,(c,w,h)=>c.drawImage(t.image,0,0,w,h));
     pictures.set(src,qr);
+  }else if(crop){
+    const [w,h]=crop;
+    pictures.set(src,paint(w,h,ctx=>ctx.drawImage(t.image,0,0,w,h,0,0,w,h)));
   }else pictures.set(src,t);
 }
 export function picture(g,src,x,y,z,w,h){

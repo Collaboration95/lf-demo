@@ -1,26 +1,26 @@
-import {book,local,path,line,rect,dots,blade,polygon,burst,word,speak,hit,glide,pop,red,black,white,acid} from './pen.js';
+import {book,local,path,line,rect,dots,blade,burst,word,speak,hit,glide,pop,red,black,white,acid} from './pen.js';
 
-export function proofs(c,story,version,mini=false){
+function proofs(c,story,version,text){
   const {table,calls,tries}=story.eval;
   const entry=table.find(m=>m.version===version);
-  // Each column is the same moment in both runs. Five tries, in log order.
+  // The projection covers the moments before the human call. Keep each
+  // moment in a column and its five attempts in their recorded order.
   const samples=calls.filter(m=>m.version===version&&m.at<story.human_call.at);
   if(samples.length!==entry.of||samples.filter(m=>m.right).length!==entry.right)throw Error('Experiment cohort changed');
   const full=version==='definition',ink=full?acid:white;
-  const center=mini?(full?1406:510):(full?1500:420);
-  if(!mini)word(c,full?'Trace + my three-line hint':'Trace alone',center,365,full?614:343,61,white);
+  const center=0;
   const x=center-326;
   for(let i=0;i<samples.length;i++){
     const col=Math.floor(i/tries),row=i%tries;
-    local(c,x+col*59,438+row*51,Math.sin(i*531)*.078,()=>{
+    local(c,x+col*59,451+row*54,Math.sin(i*531)*.078,()=>{
       const d='M-23 0Q-24 -19 0 -18Q26 -18 22 1Q20 13 5 15L16 23 -6 16Q-24 14 -23 0Z';
       if(samples[i].right)path(c,d,ink);
       else line(c,d,'#e6ddd0',4.2);
     });
   }
   const w=entry.right<10?87:187;
-  word(c,entry.right,center-(full?129:110),847,w,162,ink);
-  word(c,'of '+entry.of,center+(full?84:68),839,205,97,white);
+  word(c,entry.right,center-(full?129:110),914,w+28,162,ink);
+  speak(c,text.of+' '+entry.of,center+(full?110:76),908,205,68,white);
 }
 
 // The same pencil that supplied the hint comes back to mark the answers.
@@ -43,61 +43,55 @@ function pencil(c){
   blade(c,-17,-136,-5,-86,3,black);
   path(c,'M-17 -45Q-2 -58 17 -46L0 0Z',red,black,6);
 }
-function paper(c){
-  rect(c,0,0,1920,1080,red);
-  dots(c,0,0,1930,1090,17,black,(u,v)=>.38*Math.abs(2*u-1)+.03);
-  burst(c,972,718,212,112,1445,black,231,63);
-  burst(c,972,718,345,29,1400,white,94,32);
-  path(c,'M84 26L477 12 1863 9 1710 40 1814 53 1642 98 202 107 289 88 92 73 278 64Z',black);
-  blade(c,161,101,642,115,10,black);
-  blade(c,1781,77,1403,105,14,black);
-  polygon(c,[[0,237],[975,249],[845,932],[0,887]],black);
-  polygon(c,[[1092,249],[1920,230],[1920,901],[953,928]],black);
-  blade(c,0,246,851,268,15,white);
-  blade(c,1920,239,1200,267,12,white);
-  blade(c,0,877,782,902,12,white);
-  blade(c,1920,887,1070,904,12,white);
-}
-export function experiment({story}){
+export function experiment({story,text}){
   const b=book();
-  const entry=v=>story.eval.table.find(m=>m.version===v);
-  b.cel(paper,0,undefined,true);
+  b.cel(c=>{
+    rect(c,0,0,1920,1080,red);
+    dots(c,0,0,1930,1090,17,black,(u,v)=>.38*Math.abs(2*u-1)+.03);
+    burst(c,1274,784,318,110,1550,black,271,59);
+    path(c,'M68 35L630 17 1844 12 1751 48 1843 64 1711 112 108 110 248 95 88 80 225 59Z',black);
+    path(c,'M-1 264L1224 253 1148 888 -2 858Z M1325 248L1923 218V867L1237 893Z',black);
+    blade(c,0,269,938,267,12,white);blade(c,1920,231,1390,266,13,white);
+    blade(c,0,847,1018,880,11,white);blade(c,1920,855,1467,863,9,white);
+  },0,undefined,true);
   const ask=b.cel(c=>{
-    speak(c,'How often did the watcher give the right advice?',957,81,1260,44,white);
-    word(c,'Let the model pick each move.',949,211,1321,87,acid,13);
-  },11,[0,0,1920,237]);
-  const a=b.cel(c=>proofs(c,story,'trace'),22,[0,267,804,893]);
-  const d=b.cel(c=>proofs(c,story,'definition'),26,[1118,267,1920,893]);
+    speak(c,text.ask,957,85,1260,50,white);
+    word(c,text.answer,950,199,1494,81,acid,13);
+    path(c,'M604 213L1310 209 1294 274 614 278Z',black);
+    speak(c,text.cohort,956,258,611,35,white);
+  },11,[0,0,1920,281]);
+  const groups=['trace','scores','definition'].map((version,i)=>{
+    const x=[309,875,1584][i];
+    return b.cel(c=>{
+      speak(c,text.labels[i],x,351,i===0?279:490,45,white);
+      if(i===2)speak(c,text.sub,x,405,193,31,acid);
+      local(c,x,146,0,()=>proofs(c,story,version,text),.72);
+    },22,[x-282,275,x+282,846]);
+  });
   const tick=b.cel(c=>{
-    path(c,'M766 714L807 677Q851 713 887 765Q926 691 1032 607Q943 719 904 861L872 866Q831 772 766 714Z',white,black,14);
-    path(c,'M777 715L806 688Q861 737 885 787Q927 711 1008 635Q943 717 896 855L880 856Q830 759 777 715Z',red);
-    blade(c,788,701,859,790,9,white);
-    blade(c,879,819,941,720,6,black);
-  },36,[745,581,1077,885]);
-  // Reveal the ink up to the point, including on a skipped or still frame.
+    path(c,'M1068 716L1110 673Q1160 713 1194 765Q1220 690 1310 589Q1256 718 1213 850L1175 856Q1135 779 1068 716Z',white,black,12);
+    path(c,'M1079 716L1108 687Q1164 735 1192 787Q1220 708 1296 620Q1240 711 1204 842L1184 844Q1131 753 1079 716Z',red);
+    blade(c,1095,701,1163,790,9,white);
+  },36,[1043,573,1381,867]);
   const edge={value:0};
   tick.material.uniforms.edge=edge;
   tick.material.fragmentShader=`
-    varying vec2 pos;
-    uniform sampler2D plate;
-    uniform float edge;
+    varying vec2 pos; uniform sampler2D plate; uniform float edge;
     void main(){gl_FragColor=texture2D(plate,pos)*step(pos.x,edge);}`;
-  const pen=b.cel(c=>local(c,1023,615,.281,()=>pencil(c),.736),43,[942,146,1263,663]);
+  const pen=b.cel(c=>local(c,1292,617,-.065,()=>pencil(c),.649),43,[1205,237,1463,653]);
   const note=b.cel(c=>{
     path(c,'M-72 894Q80 918 190 926C434 857 1728 847 1807 946C1928 1098 164 1090 116 990Q108 966 133 953Q36 941 -72 894Z',white,black,10);
-    speak(c,'My hint described what good looks like.',962,965,1118,41);
-    speak(c,'I graded the answers by almost the same rule.',962,1020,1217,41);
+    speak(c,text.note[0],962,962,1124,37);
+    speak(c,text.note[1],962,1016,1121,37);
   },52,[0,863,1920,1080]);
-  return {...b,duration:1640,alt:'How often did the watcher give the right advice? Let the model pick each move. Trace alone, '+entry('trace').right+' of '+entry('trace').of+'. Trace with my three-line hint, '+entry('definition').right+' of '+entry('definition').of+'. My hint described what good looks like. I graded the answers by almost the same rule.',
+  return {...b,duration:1720,
     draw(t){
       hit(ask,932,104,pop(t/.19));
-      hit(a,420,532,1,-825*(1-glide(t/.239)));
-      hit(d,1500,532,1,825*(1-glide((t-.15)/.234)));
-      const down=glide((t-.45)/.09),up=glide((t-.54)/.117);
-      const x=784+102*down+137*up, y=697+143*down-225*up;
-      hit(pen,1023,615,glide((t-.296)/.154),x-1023,y-615);
-      edge.value=(x-745+18*up)/332;
-      tick.visible=down>0;
-      hit(note,0,946,glide((t-.67)/.283));
+      groups.forEach((m,i)=>hit(m,[309,875,1584][i],560,glide((t-.115*i)/.21)));
+      const down=glide((t-.49)/.09),up=glide((t-.58)/.117);
+      const x=1091+102*down+99*up, y=697+143*down-223*up;
+      hit(pen,1292,617,glide((t-.36)/.13),x-1292,y-617);
+      edge.value=(x-1043+90*up)/338;tick.visible=down>0;
+      hit(note,0,946,glide((t-.71)/.27));
     }};
 }

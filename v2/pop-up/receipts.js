@@ -38,7 +38,7 @@ const relief=[
   [0,.27,0,0,0,0,0,.10],
   [.115,0,.165,0]
 ];
-function ink(state){
+function ink(){
   const color=paint(648,288,(ctx,w,h)=>{
     const r=random(986);
     ctx.fillStyle='#f8fbef';ctx.fillRect(0,0,w,h);
@@ -51,9 +51,11 @@ function ink(state){
     ctx.translate(w/2,h/2);ctx.rotate(-.038);
     ctx.strokeStyle=ctx.fillStyle='#c12913';
     ctx.setLineDash([]);ctx.lineWidth=6;
-    ctx.strokeRect(-268,-79,536,158);
-    ctx.font='bold 124px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText(state,0,-3,498);
+    ctx.strokeRect(-268,-91,536,182);
+    // The full status is on the active job slip below. The little
+    // receipts carry the same red ink as a single large check mark.
+    ctx.lineWidth=40;ctx.beginPath();ctx.moveTo(-123,-16);
+    ctx.lineTo(-37,52);ctx.lineTo(125,-56);ctx.stroke();
     ctx.fillStyle='#fff9ec';
     for(let i=0;i<5600;i++){
       ctx.globalAlpha=r()*.69;ctx.fillRect(r()*544-272,r()*160-80,r()*3,r()*5);
@@ -102,7 +104,8 @@ function die(width,height,bow,twist) {
 
 export function paperStorm(leaf,items) {
   const r=random(443);
-  const plates=new Map(),tabs=[],slips=[];
+  if(!items.every(item=>item.state==='completed'))throw Error('Only completed jobs can carry a check mark');
+  const plate=ink(),tabs=[],slips=[];
   const source=4.95;
   const back=stock(0xf2dbb4);
   flat(leaf,source,1.91,.093,4.11,1.11,.08,0x07383d,.056);
@@ -119,13 +122,12 @@ export function paperStorm(leaf,items) {
     tabs.push(tab);
     for(const [j,[x,h,spin,twist]] of row.entries()) {
       const item=items[slips.length];
-      if(!plates.has(item.state))plates.set(item.state,ink(item.state));
       // Offset the overlapping tongues just as one would glue them, back to front.
       const shim=landing[i][j];
       const mount=group(tab.board,x-source,h,.011*r()+.034+.071*shim);
       const tilt=rad((r()-.5)*22);
       const k=(r()*.29+.16)*(r()>.5?1:-1);
-      const slip=mesh(mount,die(2.06,.936,k,(r()-.5)*.4),[plates.get(item.state),back]);
+      const slip=mesh(mount,die(2.06,.936,k,(r()-.5)*.4),[plate,back]);
       slip.name=item.id;
       slip.userData=item;
 
@@ -139,12 +141,17 @@ export function paperStorm(leaf,items) {
     }
   }
   if(slips.length!==items.length) throw new Error('The cutting pattern must fit the job list.');
-  return angle=>{
+  return (angle,progress)=>{
     for(const tab of tabs) tab.set(angle);
     const f=1-Math.cos(angle*.5);
-    for(const {slip,mount,strip,pad,foot,packed,extra,rootX,length,rot,tilt,twist,spin} of slips){
+    for(const [i,{slip,mount,strip,pad,foot,packed,extra,rootX,length,rot,tilt,twist,spin}] of slips.entries()){
+      const rise=T.MathUtils.smoothstep(progress-i,0,.78);
+      mount.visible=strip.visible=rise>0;
+      if(!mount.visible)continue;
+      const reach=length*rise;
+      strip.scale.y=rise;
       const a=rot*(rot < 0 ? .17+.83*f**1.74 : .36+.64*f);
-      const y=length*Math.cos(a), x=length*Math.sin(a);
+      const y=reach*Math.cos(a), x=reach*Math.sin(a);
       strip.rotation.z=-a;
       strip.position.x=rootX+x*.5;
       strip.position.y=y*.5;

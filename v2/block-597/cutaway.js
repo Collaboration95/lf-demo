@@ -1,13 +1,14 @@
+import {fill} from './words.js';
 import * as T from 'three';
 import {pi,pick,rand,model} from './model.js';
 import {kit,daylight,view,print,type,ink,teal,jade,fire,milk,wood,cream,clamp,ease} from './kit.js';
 import {tree,hedge,skyline,fan,laundry} from './surroundings.js';
 
-export function cutaway({scene,M,story,title,camera,assets,section}){
-  const {box,puff,leaf,rod,paint,fade}=M,K=kit(M);
-  const {tube,pipe,pot,mug,soft,bead,window}=K;
+export function cutaway({scene,M,story,title,camera,assets,section,words,talk}){
+  const {box,rod,paint,fade}=M,K=kit(M);
+  const {tube,pipe,pot,mug,soft,window}=K;
   daylight(scene,story.runs.at(-1).to,12,-1);
-  title.textContent='My counter writes the score back to Langfuse.';
+  title.textContent=words.title;
   const pitch=5.65,lo=-4.05,hi=-.41,roof=3.23,base=-5.02;
   const glass='#2f7290',sea='#0c5e70',dark='#173f51',apricot='#ffa565',lime='#c7e879',sand='#ffd99a';
   box('#a6cb58',0,base-.14,-1,70,.26,46);
@@ -65,19 +66,20 @@ export function cutaway({scene,M,story,title,camera,assets,section}){
   box(cream,beaconX,roof+.464,-.55,1.56,.58,.56);
   paint(print(650,250,g=>type(g,story.totals.moves,325,125,227,528)),beaconX,roof+.464,-.259,1.46,.57);
   const names=[
-    ['Five logs',''],['My replay','At the original times'],['Local Langfuse',''],
-    ['Langfuse Experiments','Same watcher, different inputs'],['My AI watcher','Suggests one next step'],['My counter','Scores moves per look']
+    [words.logs,''],[words.replay,fill(words.steps,{steps:talk.docker.steps.toLocaleString('en-US')})],
+    [words.host,fill(words.address,talk.docker)],[words.experiment,words.inputs],
+    [words.watcher,words.next],[words.counter,words.score]
   ];
   const logo=assets.logo;
   section.append(logo);
-  const labelAnchor=new T.Vector3(pitch-2,hi+2.93,.905);
+  const labelAnchor=new T.Vector3(pitch-2.23,hi+2.93,.905);
   names.forEach(([line,sub],i)=>{
     const x=(i%3-1)*pitch,y=i<3?hi+2.93:lo+2.67;
     soft(cream,x,y,.753,pitch-.16,1.084,.221,.017,0,0,0,'enamel');
     box(i===2||i===3?glass:teal,x,y-.501,.866,pitch-.18,.068,.088);
     const c=print(1248,236,g=>{
-      type(g,line,624+(i===2?112:0),sub?78:116,sub?113:132,i===2?914:1162,ink);
-      if(sub)type(g,sub,624,177,80,1177,'#754124',800);
+      type(g,line,624+(i===2?88:0),sub?69:116,sub?112:132,i===2?965:1162,ink);
+      if(sub)type(g,sub,i===2?711:624,174,i===2?112:98,i===2?945:1177,'#754124',800);
     });
     const sign=paint(c,x,y,.879,pitch-.28,1.008);
     sign.receiveShadow=false;
@@ -123,23 +125,21 @@ export function cutaway({scene,M,story,title,camera,assets,section}){
       box(c,x+(i-2.5)*w*.13,y+.34+h*.5,z+.178,w*.072,h,.013);
     }
   }
-  // Incoming logs. A trolley, five thick lever files and bundles of paper.
+  // Five separate sources in the archive, each with a labelled spine.
   const left=-pitch,right=pitch;
-  box(wood,left-.443,hi+.966,-1.27,2.93,1.91,.77);
-  for(let j=0;j<3;j++)box(sand,left-.443,hi+.126+j*.896,-1.2,3.14,.088,.95);
-  for(let j=0;j<5;j++){
-    const x=left-1.53+j*.53,c=[teal,fire,glass,'#ffaa22','#e06759'][j];
-    soft(c,x,hi+1.466,-.93,.463,.742,.647,.05);
-    box(cream,x,hi+1.55,-.599,.281,.304,.036);
-    tube(dark,x,hi+1.244,-.581,.058,.072,pi/2);
+  const shelf=left-.27;
+  box(wood,shelf,hi+.092,-.735,3.61,.174,1.62);
+  for(const [i,source] of words.sources.entries()){
+    const y=hi+1.972-i*.397,x=shelf+rand(-.064,.066);
+    const c=[teal,fire,glass,'#e4841d','#277147'][i];
+    soft(c,x,y,-.73,3.27,.391,1.53,.037);
+    soft(cream,x-.093,y,.043,2.693,.357,.046,.022,0,0,0,'enamel');
+    paint(print(674,88,g=>type(g,source,337,43,83,650,ink,900)),x-.093,y,.073,2.68,.35).receiveShadow=false;
+    tube(dark,x+1.421,y,.063,.089,.064,pi/2);
+    box('#ffdd8f',x-1.51,y,.045,.063,.373,.039);
   }
-  for(let i=-1;i<=1;i++)for(let j=0;j<2;j++)tray(left-.4+i*.87,hi+.19+j*.319,-.99,.745);
-  pot(left+1.73,hi,-1.21,.751,'#ba532d',true);
-  for(let j of [-1,1])tube(ink,left+.78+j*.48,hi+.139,.292,.127,.084,pi/2);
-  soft('#fb8035',left+.78,hi+.284,.082,1.35,.169,.731);
-  pipe(ink,[[left+1.42,hi+.292,.216],[left+1.42,hi+1.075,.216],[left+1.42,hi+1.075,-.242],[left+1.42,hi+.292,-.242]],.04);
-  tray(left+.71,hi+.388,.051,1.024);tray(left+.69,hi+.715,.063,.907);
-  fan(M,K,left-2.19,hi,-.352,.934);
+  pot(left+1.82,hi,-1.22,.78,'#ba532d',true);
+  fan(M,K,left-2.217,hi,-.338,.844);
   // Playback room. Wall clock, tape reader and the original row of shutters.
   desk(.04,hi,-.65,3.45);
   window(1.653,hi+1.22,-2.07,1.57,1.57,5);
@@ -156,19 +156,19 @@ export function cutaway({scene,M,story,title,camera,assets,section}){
   box(cream,.056,hi+.879,-.219,1.266,.061,.35);
   mug(1.244,hi+.85,-.612,.61);
   stool(-.992,hi,.289,fire);
-  // Local traces. Archive drawers and patch cables.
-  window(right+1.324,hi+1.267,-2.066,1.578,1.55,4);
-  for(let j=0;j<2;j++){
-    const x=right-1.69+j*1.462;
-    soft(ink,x,hi+.998,-.863,1.32,1.935,1.3,.093);
-    for(let i=0;i<5;i++){
-      soft(i%2?'#388284':'#275963',x,hi+.241+i*.36,-.184,1.164,.301,.077,.031);
-      for(let k=0;k<6;k++)box(ink,x-.472+k*.096,hi+.241+i*.36,-.133,.05,.167,.023);
-      box(i%3?lime:apricot,x+.343,hi+.263+i*.36,-.124,.22,.057,.034);
-    }
-    pipe(j?fire:lime,[[x+.294,hi+.52,.01],[x+.294,hi+.154,.24],[x+.544,hi+.094,.4],[x+1.27,hi+.094,.4],[x+1.3,hi+.453,.044]],.035);
+  // Docker is one flat with six individual service bays. The pipes
+  // represent access to Langfuse as a whole, not container dependencies.
+  for(const [i,name] of talk.docker.containers.entries()){
+    const x=right+(i%2?1.176:-1.176),y=hi+1.903-.641*Math.floor(i/2);
+    soft(ink,x,y,-.81,2.338,.632,1.363,.068);
+    soft(i<2?'#0a7075':'#275665',x,y,-.103,2.291,.571,.106,.033,0,0,0,'enamel');
+    for(let k=0;k<4;k++)box(dark,x-.992+.16*k,y-.207,-.039,.093,.06,.041);
+    box(i<2?apricot:lime,x+.908,y-.191,-.038,.218,.064,.039);
+    const panel=paint(print(690,128,g=>type(g,fill(words.unit,{container:name}),345,64,109,661,milk,800)),x,y+.042,-.027,2.179,.399);
+    panel.receiveShadow=false;
+    panel.material.emissiveMap=panel.material.map;panel.material.emissive.set(0x888888);
   }
-  fan(M,K,right+1.46,hi,-.464,1.26);
+  for(let d of [-1,1])box(dark,right+1.179*d,hi+.21,-.77,2.256,.371,1.163);
   // Counter. This is the computed worst interval on the replay.
   const x=right;
   desk(x,lo,-.656,3.65);
@@ -216,16 +216,19 @@ export function cutaway({scene,M,story,title,camera,assets,section}){
   // One supply pipe from local Langfuse, with a take-off for each reader.
   // The red return line carries only the counter's score.
   const feed=right-1.17,level=hi+.14;
-  const path=[[feed,hi+.814,1.085],[feed,level,1.085],[left,level,1.085]];
+  const path=[[feed,hi+.373,1.085],[feed,level,1.085],[left,level,1.085]];
   pipe(cream,path,.163);
   pipe(teal,path.map(([x,y])=>[x,y,1.201]),.104);
-  soft(ink,feed,hi+.778,1.067,.49,.349,.214,.043);
-  soft(teal,feed,hi+.778,1.206,.352,.236,.088,.033);
+  soft(ink,feed,hi+.369,1.067,.49,.349,.214,.043);
+  soft(teal,feed,hi+.369,1.206,.352,.236,.088,.033);
   for(const x of [left,0,feed]){
     arrow(x,level-.143,-pi/2,teal,.71,true);
   }
   for(const x of [-pitch*.5,pitch*.5])arrow(x,level,pi,teal,.69);
-  arrow(right+2.103,hi-.156,pi/2,fire,1.12);
+  const up=right+2.293;
+  pipe(cream,[[up,hi-.675,1.08],[up,hi+.528,1.08]],.159);
+  pipe(fire,[[up,hi-.675,1.21],[up,hi+.528,1.21]],.106);
+  arrow(up,hi+.168,pi/2,fire,.969);
   // Lift the front wall off in a single piece.
   const skin=new T.Group();scene.add(skin);
   const cover=model(skin);

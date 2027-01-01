@@ -21,7 +21,13 @@ export function type(ctx,text,x,y,w,h,style){
  ctx.fillText(text,0,0);
  ctx.restore();
 }
-export function logbook(items){
+// Width of a line at its drawn cap height, held to the room available.
+export function span(text,h,max){
+ const ctx=canvas(1,1);
+ ctx.font='800 250px Barlow';
+ return Math.min(max,ctx.measureText(text).width*h/175);
+}
+export function logbook(copy){
  const width=2400,height=1700;
  const ctx=canvas(width,height);
  ctx.fillStyle='#061115';ctx.fillRect(0,0,width,height);
@@ -31,15 +37,15 @@ export function logbook(items){
  ctx.globalAlpha=.55;ctx.fillStyle=ctx.createPattern(leds.canvas,'repeat');ctx.fillRect(0,0,width,height);
  ctx.globalAlpha=1;
  const ink=canvas(width,height);
- items.slice(-5).forEach(({time,state},i)=>{
+ for(let i=0;i<5;i++){
    let y=i*340;
    if(i){
     ctx.fillStyle='#020507';ctx.fillRect(0,y-6,width,12);
     ctx.fillStyle='#253239';ctx.fillRect(0,y+6,width,3);
    }
-   type(ink,time,69,y+240,872,140,'#fba458');
-   type(ink,state.toUpperCase(),1036,y+270,1292,200,'#69f495');
- });
+   type(ink,copy.motor.toUpperCase(),69,y+240,872,140,'#fba458');
+   type(ink,copy.result.toUpperCase(),1036,y+270,1292,200,'#69f495');
+ }
  ctx.drawImage(ink.canvas,0,0);
  ctx.save();
  ctx.globalCompositeOperation='lighter';
@@ -66,7 +72,7 @@ export function stencil(message,color){
  const lines=[message].flat();
  lines.forEach((s,i)=>{
   const [line,w,h]=typeof s==='string'?[s,2800,lines.length===1?239:185]:s;
-  type(ctx,line,(3200-w)/2,324+(i-(lines.length-1)*.5)*254+h*.5,w,h,'#fffde8');
+  type(ctx,line.toUpperCase(),(3200-w)/2,324+(i-(lines.length-1)*.5)*254+h*.5,w,h,'#fffde8');
  });
  return sign(ctx);
 }

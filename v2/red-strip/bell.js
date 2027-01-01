@@ -1,6 +1,6 @@
 import {book,local,rect,path,line,blade,dots,clip,burst,word,speak,hit,pop,glide,red,black,white,acid} from './pen.js';
 
-export function brass(c){
+function brass(c){
   // Cast bell, cut into three values. The flared lip and the clapper are
   // separate so the shadow under the lip survives the projector.
   path(c,'M-44 -217L-46 -390 -21 -441 21 -450 54 -429 46 -249Z',black,black,14);
@@ -26,22 +26,23 @@ export function brass(c){
   line(c,'M-171 -253Q-269 -184 -250 -69',black,9);
   blade(c,-259,-128,-247,42,8,black);
 }
-function ring(c){
-  local(c,440,262,-.174,()=>{
-    const str='Rrriing!';
-    const y=[0,-17,-32,-40,-40,-28,-6,17];
-    const widths=[124,116,116,70,70,139,118,59];
+function ring(c,str){
+  local(c,425,241,-.149,()=>{
+    c.font='100px Bangers';
+    const weights=Array.from(str,ch=>c.measureText(ch).width);
+    const scale=792/weights.reduce((a,b)=>a+b);
     for(let pass=0;pass<2;pass++){
       let x=-379;
-      [...str].forEach((ch,i)=>{
-        local(c,x+widths[i]/2-(pass?0:12),y[i]+(pass?0:18),(i-4)*.045,()=>{
-          word(c,ch,0,0,widths[i],i===0?206:163+6*Math.abs(i-4),pass?acid:black,pass?0:14);
-        });x+=widths[i]+1;
+      Array.from(str).forEach((ch,i)=>{
+        const w=weights[i]*scale,t=i/Math.max(1,weights.length-1)-.5;
+        local(c,x+w/2-(pass?0:12),139*t*t+(pass?0:18),t*.36,()=>{
+          word(c,ch,0,0,w*.97,(i?153:187)+39*Math.abs(t),pass?acid:black,pass?0:14);
+        });x+=w;
       });
     }
   });
 }
-export function alarm({story}){
+export function alarm({story,text}){
   const b=book();
   const {bell,human_call}=story;
   const first=bell.first.slice(0,5);
@@ -55,27 +56,33 @@ export function alarm({story}){
     path(c,'M42 455Q-21 695 150 808Q38 705 42 455M48 691Q84 799 194 860Q92 808 48 691M553 283Q726 337 714 490Q702 359 553 283',white,black,6);
   },0,undefined,true);
   const gong=b.cel(c=>local(c,425,644,.363,()=>brass(c),.938),12,[0,192,933,1080]);
-  const shout=b.cel(ring,46,[0,0,1035,441]);
+  const shout=b.cel(c=>ring(c,text.ring),46,[0,0,1035,441]);
   const then=b.cel(c=>{
-    speak(c,'My counter first rang on replay at',1373,125,900,46,white);
-    word(c,first,1327,449,826,264,acid);
-    speak(c,bell.limit+' moves without a new photo.',1322,565,828,48,white);
+    speak(c,text.lead,1373,125,900,46,white);
+    word(c,first,1357,411,811,232,acid);
+
   },33,[825,0,1897,617]);
   const voice=b.cel(c=>{
     path(c,'M792 821C799 614 1610 536 1792 754Q1854 826 1774 911Q1851 978 1964 988Q1856 1020 1688 963C1431 1095 753 1058 792 821Z',white,black,12);
     local(c,1301,839,-.046,()=>{
-      speak(c,'I worked it out at',0,-63,551,54);
+      speak(c,text.response,0,-63,629,54);
       word(c,human_call.at,0,118,463,149);
     });
   },77,[734,574,1920,1080]);
-  return {...b,duration:1410,alt:'My counter first rang on replay at '+first+' after '+bell.limit+' moves without a new photo. I worked it out at '+human_call.at+'.',
+  const tally=Array.from({length:bell.limit+1},(_,n)=>b.cel(c=>{
+    rect(c,811,457,1064,151,white);
+    rect(c,822,468,1042,129,black);
+    for(let j=0;j<bell.limit;j++)rect(c,844+j*99,475,89,12,j<n?acid:'#52434a');
+    word(c,n,931,579,n<10?45:91,76,n===bell.limit?acid:white);
+    speak(c,n===1?text.once:text.rule,1401,561,779,51,white);
+  },35,[801,448,1884,614]));
+  return {...b,duration:1980,
     draw(t){
-      const u=glide(t/.55);
+      const n=Math.min(bell.limit,Math.floor(t*bell.limit/.57)),u=glide((t-.57)/.42);
+      tally.forEach((m,i)=>{m.visible=i===n});
       gong.rotation.z=Math.sin(u*Math.PI*5)*.3*(1-u);
-      hit(gong,490,524,1,-624*(1-glide(t/.21)));
-      hit(shout,527,235,pop((t-.06)/.19));
-      hit(then,1192,362,glide((t-.186)/.27));
-      hit(voice,1920,970,glide((t-.62)/.25));
+      hit(shout,527,235,pop((t-.57)/.14));
+      hit(then,1192,362,glide((t-.57)/.16));
+      hit(voice,1920,970,glide((t-.77)/.23));
     }};
 }
-export {ring};

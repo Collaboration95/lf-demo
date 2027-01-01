@@ -1,15 +1,14 @@
 import * as T from 'three';
 import {pi} from './model.js';
 import {sky} from './sky.js';
-import {slab} from './slab.js';
+import {lettering} from './words.js';
+import {slab,roof,H} from './slab.js';
 import {corner} from './corner.js';
 import {estate} from './estate.js';
 
-export function facade({scene,camera,title,day,story,renderer,M}){
-  const count=document.createElement('strong');
-  count.textContent=story.gap.moves+' moves.';
-  title.append('One photo had to last the model ',count);
-
+export function facade({scene,camera,title,day,story,renderer,M,section,words}){
+  title.textContent=words.title;
+  lettering(section,'history',words.then+'<br>'+words.now);
   camera.left=-28;camera.right=28;camera.top=15.75;camera.bottom=-15.75;
   sky(scene);
   scene.fog=new T.Fog(0xc9eeff,89,118);
@@ -20,7 +19,7 @@ export function facade({scene,camera,title,day,story,renderer,M}){
   sun.castShadow=true;
   sun.shadow.bias=-.00013;sun.shadow.normalBias=.016;sun.shadow.radius=2.25;
   scene.add(sun,new T.HemisphereLight(0xc1e5ff,0xc0c9ff,1.73));
-  slab(M,day);estate(M);corner(M);
+  slab(M,day,words.endWall,true);estate(M);corner(M);
   // A few black-naped terns high above the water tanks.
   for(const [x,y,z,r] of [[-16,19.96,-7,.41],[-14.37,20.45,-8,.28],[-12.98,20.08,-9,.22]]){
     for(let k of [-1,1]){
@@ -30,56 +29,40 @@ export function facade({scene,camera,title,day,story,renderer,M}){
     }
   }
   const parts=M.finish();
-  if(parts.infill.count+parts.highlight.count!==story.totals.moves)
-    throw Error('Rendered windows do not match the day');
-  renderer.domElement.setAttribute('role','img');
-  renderer.domElement.setAttribute('aria-label',
-    `A Singapore housing block. Each of the ${day.moves.length} windows is one robot command in order from the top left. Shutters close wherever the model had one photo for several moves. The ${story.gap.moves} red shutters mark the longest stretch.`);
-  const closeBanks=shutterSequence(parts,story.gap.items);
-  const target=new T.Vector3();
-  function draw(p){
-    const t=1-(1-p)**3;
-    closeBanks(p);
-    const az=(-20-10*(1-t))*pi/180,el=(10-3*(1-t))*pi/180;
-    target.set(-.6-(1-t)*(14.1+8*t),10.75+(1-t)*2.3,0);
-    camera.position.setFromSphericalCoords(78,pi/2-el,az).add(target);
-    camera.lookAt(target);
-    camera.zoom=.937+(1-t)*1.74;camera.updateProjectionMatrix();
-    const show=T.MathUtils.smoothstep(p,.55,.82);
-    title.style.opacity=show;
-    title.style.transform=`translateY(${12*(1-show)}%)`;
-
+  if(parts.infill.count!==story.totals.moves)throw Error('Window count changed');
+  renderer.domElement.setAttribute('aria-label',words.description);
+  // Span bars stand off the wall on the laundry rails. The long parent
+  // contains three branches. This is an illustration, not incident telemetry.
+  const bars=[
+    [0,-19.7,23.9,0],
+    [1,-18.9,-8.7,1],[2,-18.3,-14.4,2],[3,-13.9,-9.1,2],
+    [4,-8.3,13.5,1],[5,-7.8,-1.1,2],[6,-.8,12.7,2],
+    [7,.1,4.5,3],[8,5.1,11.7,3],
+    [9,14,23,1],[10,14.6,17.1,2],[11,17.9,22.3,2]
+  ];
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.77}),bars.length*3);
+  mesh.frustumCulled=false;
+  const paint=['#ea3c0c','#006b7b','#1680bc','#f7780b'];
+  const obj=new T.Object3D();
+  for(const [i,row] of bars.entries()){
+    for(const [j,c] of ['#123f51','#fff8cc',paint[row[3]]].entries())mesh.setColorAt(i*3+j,new T.Color(c));
   }
-  return draw;
-}
-// The times set the rhythm, including the pauses between script invocations.
-function shutterSequence({shutters,highlight},items){
-  const duration=items.at(-1).at-items[0].at;
-  const starts=items.map(m=>.057+.666*(m.at-items[0].at)/duration);
-  const unit=new T.Object3D(),tmp=new T.Matrix4();
-  const closed=new T.Color('#ff3e0b'),teal=new T.Color('#4a998a');
-  const deep=new T.Color('#163f4a'),brick=new T.Color('#c32811');
-  const tint=new T.Color();
-  const poses=Array.from({length:shutters.count},(_,i)=>{
-    shutters.getMatrixAt(i,tmp);
-    return tmp.clone();
-  });
-  if(shutters.count!==5*items.length||highlight.count!==items.length)
-    throw Error('Shutter bank and replay differ');
+  scene.add(mesh);
   return p=>{
-    for(const [i,start] of starts.entries()){
-      const shut=T.MathUtils.smoothstep(p,start,start+.108);
-      highlight.setColorAt(i,tint.lerpColors(deep,brick,shut));
-      tint.lerpColors(teal,closed,shut);
-      for(let j=i*5;j<i*5+5;j++){
-        poses[j].decompose(unit.position,unit.quaternion,unit.scale);
-        unit.rotation.x=-1.48+shut*1.16;
-        unit.updateMatrix();
-        shutters.setMatrixAt(j,unit.matrix);
-        shutters.setColorAt(j,tint);
+    const t=1-(1-p)**3;
+    for(const [i,[floor,start,end]] of bars.entries()){
+      const w=(end-start)*T.MathUtils.smoothstep(p,.018*i,.61+.03*i);
+      for(let j=0;j<3;j++){
+        obj.position.set(start+w/2,roof-(floor+.5)*H,1.42+j*.16);
+        obj.scale.set(Math.max(.001,w+[.17,.127,0][j]),[1.05,.986,.81][j],.149);
+        obj.updateMatrix();mesh.setMatrixAt(i*3+j,obj.matrix);
       }
     }
-    shutters.instanceMatrix.needsUpdate=true;
-    shutters.instanceColor.needsUpdate=highlight.instanceColor.needsUpdate=true;
+    mesh.instanceMatrix.needsUpdate=true;
+    const az=(-18-8*(1-t))*pi/180,el=(9-4*(1-t))*pi/180;
+    const target=new T.Vector3(-.68-8*(1-t),12.38+(1-t)*1.6,0);
+    camera.position.setFromSphericalCoords(78,pi/2-el,az).add(target);
+    camera.lookAt(target);
+    camera.zoom=.913+(1-t)*.56;camera.updateProjectionMatrix();
   };
 }

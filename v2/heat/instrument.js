@@ -86,15 +86,18 @@ export async function instrument(renderer) {
   const mount = new T.Group();
   mount.add(arm.group);
   scene.add(mount);
-  // A study of the empty tool. Its opening illustrates the check, not a
-  // joint measurement from the later replay.
+  // Pose the illustration at the closed stop before cloning the wrist.
+  // The replay continues to set its own jaw angle from each recorded move.
+  // At zero degrees the simplified mesh leaves 10.7 mm of daylight.
+  // Align the moving tip (-15.5, -85 mm) with the fixed face, 26.2 mm
+  // left of the hinge. Only the illustration uses this contact angle.
+  const contact=Math.atan2(15.5,85)-Math.asin(26.2/Math.hypot(15.5,85));
+  arm.pose([0,0,0,0,0],T.MathUtils.radToDeg(contact));
   const detail = arm.links.gripper_link.clone();
   detail.rotation.x = -Math.PI/2;
   const claw = new T.Group();
   claw.add(detail);
   scene.add(claw);
-  const pivot=detail.children.find(o=>o.isGroup && o.children[0]?.children.some(c=>c.userData.role==='finger'));
-  pivot.children[0].rotation.z = .79;
 
   function light(color,power,x,y,z) {
     const l = new T.DirectionalLight(color,power);
@@ -141,8 +144,8 @@ export async function instrument(renderer) {
     detail(viewCamera,t) {
       camera.position.set(0,0,1);
       camera.lookAt(0,0,0);
-      claw.rotation.set(-.22,-.49,-.34,'ZXY');
-      frame(true,5960,608,-545-42*t,1,viewCamera);
+      claw.rotation.set(-.18,-.30,-.26,'ZXY');
+      frame(true,5980,644,-546-42*t,1,viewCamera);
     },
     arm, mount, camera, scene, frame,
     render() {

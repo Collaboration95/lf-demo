@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {uniforms,skyMat} from './light.js';
-import {parent,shop,iron,graphite,rubber,crane,zinc,safety} from './yard.js';
+import {parent,shop,iron,graphite} from './yard.js';
 export function sea(scene){
  const sky=new T.Mesh(new T.SphereGeometry(641,64,32),skyMat);
  sky.renderOrder=-2;

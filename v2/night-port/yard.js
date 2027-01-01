@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {enamel,skyMat,paving,glows,beam,rain} from './light.js';
-import {logbook,stencil} from './lettering.js';
+import {stencil} from './lettering.js';
 
 const graphite=0x242e32, iron=0x40505b, rubber=0x10181e, zinc=0x889298;
 const crane=0xc3401b, web=0x802813, safety=0xffb00b;
@@ -60,10 +60,10 @@ function shop(group){
  return {box,bar,pipe,disc,build,glow,bulb};
 }
 
-function billboard(scene,items){
+function billboard(scene,mat,dividers=false){
  const mount=parent(scene,-6.82,6.45,-15.45,-.165);
  const {box,pipe,disc,bar,build,bulb}=shop(mount);
- const board=panel(mount,0,0,.251,11.5,4.88,logbook(items));
+ const board=panel(mount,0,0,.251,11.5,4.88,mat);
  box(0,0,-.11,12.08,5.46,.70,graphite);
  for(const side of [-1,1]){
   const x=side*5.86,y=side*2.545;
@@ -94,7 +94,7 @@ function billboard(scene,items){
     box(side*5.95,2.78,j*.27-.22,.135,.099,.1,zinc);
    }
  }
- for(let y of [-.809,.809]){
+ if(dividers)for(let y of [-.809,.809]){
   box(0,y,.297,11.52,.028,.106,iron);
   box(0,y-.012,.366,11.52,.044,.076,rubber);
  }
@@ -111,7 +111,7 @@ function billboard(scene,items){
   }
  }
  build();
- return board.material.uniforms.scroll;
+ return board;
 }
 
 function container(bank,x,y,z,c,detail=1){
@@ -156,7 +156,7 @@ function freight(scene,line,x=-5.97,y=0,z=-14.72,angle=-.126,color=0x1b4056){
  return frame;
 }
 
-function spreader(scene){
+function spreader(scene,load){
  const lift=parent(scene,7.86,6.51,-17.43,.286);
  const {box,bar,disc,pipe,build,glow,bulb}=shop(lift);
  for(const s of [-1,1]){
@@ -284,6 +284,10 @@ function spreader(scene){
   }
  }
  build();
+ if(load){
+  const cargo=freight(lift,load,0,-3.27,0,0,0x07635c);
+  cargo.scale.x=.95;
+ }
  // Reeving follows the moving head all the way to the trolley.
  const lines=[];
  const steel=new T.MeshBasicMaterial({color:0x0b151c});
@@ -499,6 +503,7 @@ function ships(scene,haze){
 }
 
 export function harbour(scene,showRain=true){
+ seed=171;
  const air=parent(scene);
  const sky=new T.Mesh(new T.SphereGeometry(590,36,18),skyMat);
  sky.renderOrder=-2;
@@ -510,14 +515,11 @@ export function harbour(scene,showRain=true){
  ships(distant,air);
  return {ground,air,distant};
 }
-export function yard(scene,story,line){
- const {ground,air}=harbour(scene);
+export function quay(scene){
+ const port=harbour(scene);
  const pivot=parent(scene,3,0,-23,.155);
  gantry(parent(pivot,-3,0,23),parent(pivot,-3,0,23));
- freight(scene,line);
- const feed=billboard(scene,story.gap.items);
- const lower=spreader(scene);
- return {ground,air,lower,feed};
+ return port;
 }
 
-export {shop,parent,panel,container,freight,graphite,iron,rubber,zinc,crane,web,safety,V};
+export {shop,parent,panel,freight,graphite,iron,rubber,zinc,crane,safety,billboard,spreader};

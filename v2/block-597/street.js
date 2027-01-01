@@ -5,12 +5,18 @@ import {readDay} from './day.js';
 import {sunprint} from './sunprint.js';
 import {facade} from './facade.js';
 import {model} from './model.js';
+import {openLive} from '../lib/live.js';
+import {copy} from './copy.js';
+import {fill,fit} from './words.js';
+import {notice} from './notice.js';
+import {arrival} from './arrival.js';
 import {kitchen,replay} from './kitchen.js';
 import {cutaway} from './cutaway.js';
-import {logs,bell,stack,post,exit} from './grounds.js';
+import {post,exit} from './walk.js';
+import {bell,stack} from './grounds.js';
 
 const main=document.querySelector('main'),section=main.querySelector('section');
-const slides=[kitchen,logs,facade,replay,bell,stack,cutaway,post,exit];
+const slides=[facade,arrival,kitchen,notice,stack,cutaway,replay,bell,post,exit];
 const still=location.search.includes('still')||matchMedia('(prefers-reduced-motion:reduce)').matches;
 const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.shadowMap.enabled=true;
@@ -20,18 +26,19 @@ main.append(renderer.domElement);
 renderer.domElement.setAttribute('role','img');
 const camera=new T.OrthographicCamera(-9.6,9.6,5.4,-5.4,.2,200);
 const render=sunprint(renderer,camera);
-const [story,arm]=await Promise.all([
+const [talk,story,arm]=await Promise.all([
+  fetch('../lib/talk.json').then(r=>r.json()),
   fetch('../../shared/story.json').then(r=>r.json()),
   loadArm(T,{shell:'#fff5d4',servo:'#123751',finger:'#f04718',material:(color,role)=>
     new T.MeshStandardMaterial({color,roughness:role==='shell'?.78:.85,metalness:0})})
 ]);
 finishArm(arm);
 const day=readDay(story);
-document.title='Block '+story.totals.moves;
+document.title=fill(copy[0].name,story.totals);
 const assets={};
-for(const [id,src] of Object.entries({photo:'../../'+story.gap.close.frames[0].src,logo:'./langfuse-icon.svg',qr:'./qr.svg'})){
+for(const [id,src] of Object.entries({tower:'../../'+story.final.items.at(-1).frames[0].src,photo:'../../'+story.gap.close.frames[0].src,logo:'./langfuse-icon.svg',qr:'./qr.svg'})){
   const img=new Image();
-  img.alt={photo:'Overhead photo at '+story.gap.close.time,logo:'Langfuse',qr:'Scan the code to open the project'}[id];
+  img.alt={tower:copy[4].alt,photo:fill(copy[6].alt,story.gap.close),logo:copy[5].logo,qr:copy[9].qr}[id];
   img.src=src;assets[id]=img;
 }
 await Promise.all(Object.values(assets).map(i=>i.decode()));
@@ -69,10 +76,11 @@ function enter(n){
   Object.assign(camera,{left:-9.6,right:9.6,top:5.4,bottom:-5.4,zoom:1});
   camera.updateProjectionMatrix();
   const M=model(scene);
-  draw=slides[n-1]({scene,camera,main,section,title,story,day,arm,M,renderer,assets});
+  draw=slides[n-1]({scene,camera,main,section,title,story,day,arm,M,renderer,assets,talk,words:copy[n-1]});
   M.finish();
+  fit(section);
   renderer.domElement.setAttribute('aria-label',renderer.domElement.getAttribute('aria-label')||section.innerText);
-  duration=n===4?11800:n===3?1480:1400;
+  duration=n===7?13300:n===8?4200:n===4?1750:1420;
   hiddenAt=null;started=null;shadowDirty=true;liveWidth=1920;
   if(!document.hidden)request=requestAnimationFrame(frame);
 }
@@ -87,7 +95,7 @@ function frame(now){
   last=now;
   size(p<1);
   draw(p);
-  renderer.shadowMap.needsUpdate=shadowDirty||[1,2,4,5,7,8].includes(active)||p===1;
+  renderer.shadowMap.needsUpdate=shadowDirty||[2,3,4,6,7,8,9].includes(active)||p===1;
   shadowDirty=false;
   render(scene,p<1);
   if(p<1)request=requestAnimationFrame(frame);
@@ -107,6 +115,15 @@ window.addEventListener('keydown',e=>{
     case '0':document.body.classList.toggle('blank');syncPlayback();break;
     case 'f':document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();break;
     case 'c':window.open('../../cockpit/','_blank','noopener');break;
+    case 't':jump(slides.length);break;
+    case 'l':{
+      const name=({6:'runs',7:'check',8:'gap',9:'experiments'})[active];
+      if(!name||e.repeat)break;
+      // Come back to the finished slide, wherever the replay had got to.
+      started=-Infinity;
+      openLive(name,{saved:e.shiftKey});
+      break;
+    }
     case 'r':enter(active);break;
     case 'pagedown':case 'arrowright':case 'arrowdown':case ' ':jump(active+1);break;
     case 'pageup':case 'arrowup':case 'arrowleft':jump(active-1);break;
@@ -130,5 +147,5 @@ function syncPlayback(){
   if(!window.__ready)request=requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange',syncPlayback);
-window.addEventListener('resize',()=>{if(window.__ready){size(false);render(scene,false)}});
+window.addEventListener('resize',()=>{fit(section);if(window.__ready){size(false);render(scene,false)}});
 enter(current());

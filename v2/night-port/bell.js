@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {parent,shop,panel,harbour,freight,graphite,iron,rubber,zinc,crane,safety} from './yard.js';
-import {post} from './locker.js';
+import {post} from './post.js';
 import {canvas,type,display} from './lettering.js';
 import {uniforms} from './light.js';
 
@@ -104,12 +104,12 @@ function bellAssembly(scene){
  }
  rope.build();
  return u=>{
-  const amount=(1-u)**2;
-  swing.rotation.z=.27*amount*Math.sin(u*22);
-  hammer.rotation.z=.39*amount*Math.sin(u*22-.61);
+  const amount=u===0?0:(1-u)**2;
+  swing.rotation.z=.27*amount*Math.sin(u*14);
+  hammer.rotation.z=.39*amount*Math.sin(u*14-.61);
  };
 }
-function times(scene,story){
+function times(scene,story,copy){
  const root=parent(scene,-5.77,5.222,-14.77,.064);
  const bank=shop(root),{box,disc,bar,bulb,build}=bank;
  box(0,0,0,11.804,4.764,.621,graphite);
@@ -133,10 +133,10 @@ function times(scene,story){
   c.shadowBlur=24;c.shadowColor=i?'#1280b2':'#ee4606';
   type(c,t,66,379+i*450,823,309,color);
   c.shadowBlur=8;
-  if(i)type(c,'I CAUGHT ON',1003,772,1242,198,'#f5f3e2');
+  if(i)type(c,copy.me.toUpperCase(),1003,766,1242,176,'#f5f3e2');
   else{
-   type(c,'FIRST BELL',1003,225,1242,170,'#f5f3e2');
-   type(c,'ON REPLAY',1007,381,684,102,'#ffce86');
+   type(c,copy.alarm.toUpperCase(),1003,225,1242,170,'#f5f3e2');
+   type(c,copy.replay.toUpperCase(),1007,381,684,102,'#ffce86');
   }
  });
  c.shadowBlur=0;c.fillStyle='#0c14144f';
@@ -145,7 +145,40 @@ function times(scene,story){
  panel(root,0,0,.363,11.509,4.5,display(c));
  return times;
 }
-export function bell(scene,camera,story){
+function meter(scene,limit,copy){
+ const console=parent(scene,-5.77,8.89,-14.77,.064);
+ const bank=shop(console);
+ bank.box(0,0,0,11.74,2.14,.57,iron);
+ bank.box(0,0,.31,11.44,1.97,.146,rubber);
+ for(let s of [-1,1]){
+  bank.box(0,s*1.07,.07,11.92,.116,.87,graphite);
+  for(let n=-4;n<=4;n++)bank.disc(n*1.31,s*1.048,.522,.038,.072,zinc);
+ }
+ const c=canvas(2192,360),mat=display(c,true);
+ panel(console,0,0,.399,11.25,1.848,mat);
+ bank.build();
+ let prev=-1;
+ return n=>{
+  if(n===prev)return;
+  prev=n;
+  c.fillStyle='#0c181e';c.fillRect(0,0,2192,360);
+  const lit=n===limit?'#ffb24c':'#a5f6e0';
+  type(c,copy.meter.toUpperCase(),35,147,1560,108,'#edfff2');
+  type(c,String(n),n<10?1850:1683,304,n<10?182:402,249,lit);
+  for(let i=0;i<limit;i++){
+   const x=36+158*i;
+   c.fillStyle='#35474d';c.fillRect(x,197,136,117);
+   c.fillStyle='#060d11';c.fillRect(x+4,201,128,109);
+   if(i<n){
+    c.shadowColor=n===limit?'#ff5a00':'#00cddf';c.shadowBlur=31;
+    c.fillStyle=lit;c.fillRect(x+9,206,118,99);c.shadowBlur=0;
+    for(let j=0;j<6;j++){c.fillStyle='#62210138';c.fillRect(x+9,212+j*16,118,3)}
+   }
+  }
+  mat.map.needsUpdate=true;
+ };
+}
+export function bell(scene,camera,story,media,copy){
  const {ground,air,distant}=harbour(scene,false);
  distant.position.set(2,0,-36);
  const b=shop(scene);
@@ -158,11 +191,14 @@ export function bell(scene,camera,story){
  }
  b.build();
  const swing=bellAssembly(scene);
- const [first,second]=times(scene,story);
- const line=['I SET MY COUNTER TO RING AFTER',story.bell.limit+' MOVES WITHOUT A NEW PICTURE.'];
+ const [first,second]=times(scene,story,copy);
+ const count=meter(scene,story.bell.limit,copy);
+ const line=copy.lines;
  freight(scene,[[line[0],2910,178],[line[1],2850,194]],-5.77,0,-15.61,.064);
- return {ground,air,dawn:.53,duration:1580,label:line.join(' ')+' '+first+' first bell on replay. '+second+' I caught on.',pose(u){
+ return {ground,air,dawn:.53,duration:1930,label:[...line,first,copy.alarm,copy.replay,second,copy.me].join(' '),pose(u){
   camera.position.set(.29*(1-u)**3,2.43,.46+.55*(1-u)**2);
-  camera.rotation.set(.153,-.019*(1-u)**2,0,'YXZ');swing(u);
+  camera.rotation.set(.153,-.019*(1-u)**2,0,'YXZ');
+  count(Math.floor(story.bell.limit*Math.min(1,u/.635)));
+  swing(Math.max(0,(u-.635)/.365));
  }};
 }

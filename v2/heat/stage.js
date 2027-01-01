@@ -1,17 +1,21 @@
-import {alarm,experiment} from './trials.js';
+import {experiment} from './trials.js';
 import * as T from 'three';
 import { readDay } from './log.js';
 import { makeField } from './field.js';
 import {instrument} from './instrument.js';
-import {opening} from './opening.js';
+import {trace,december,empty} from './opening.js';
 import {replay} from './replay.js';
 import {circuit} from './circuit.js';
-import {calm} from './profile.js';
-import {map} from './map.js';
-import { summit } from './summit.js';
+import {tower,end} from './outcome.js';
+import {alarm} from './map.js';
+import {scripts} from './scripts.js';
+import {fitLines} from './tools.js';
+import {openLive} from '../lib/live.js';
+import story from '../../shared/story.json' with {type:'json'};
+import copy from './copy.js';
 
 window.__ready = false;
-const story = await fetch('../../shared/story.json').then(r => r.json());
+document.title=copy[0].title;
 const day = readDay(story);
 const stage = document.querySelector('#stage');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -28,8 +32,9 @@ renderer.setClearColor(0x100e16);
 // Slides own their annotations and camera move. The terrain and clock persist.
 const tool = await instrument(renderer);
 const context = {scene,camera,field,day,story,tool};
-const [cool,end]=calm(context);
-const slides = [opening(context),map(context),summit(context),replay(context),cool,circuit(context),alarm(context),experiment(context),end];
+const slides=[trace,december,empty,scripts,tower,circuit,replay,alarm,experiment,end]
+  .map((build,i)=>build(context,copy[i]));
+const live={6:'runs',7:'check',8:'gap',9:'experiments'};
 window.__slides = slides.length;
 // Compile the cross sections and the shadow pass on a tiny viewport.
 // Otherwise first visits can pay for shader compilation during a transition.
@@ -52,10 +57,15 @@ function tick(now) {
   if (!stage.hidden && (still || reduced.matches)) elapsed = slide.duration;
   for(const obj of scene.children) obj.visible=obj===field;
   field.material.uniforms.etch.value=-1;
-  field.material.uniforms.underlay.value=0;
   field.material.uniforms.burn.value=-1;
-  field.material.uniforms.reveal.value=1;
-  slide.draw(stage.hidden ? 1 : Math.min(1, elapsed / slide.duration));
+  slides[1].blocks.visible=false;
+  if (stage.hidden) {
+    // Hold a text-free, wide view of the day's ridges while blanked.
+    camera.position.set(0,2000,3464);
+    camera.lookAt(0,0,0);
+    camera.zoom=1;
+    camera.updateProjectionMatrix();
+  } else slide.draw(Math.min(1, elapsed / slide.duration));
   renderer.render(scene, camera);
   if (!stage.hidden) slide.overlay?.();
   document.body.style.visibility='visible';
@@ -112,6 +122,14 @@ addEventListener('keydown', e => {
   const key = e.key.toLowerCase();
   if (/^[1-9]$/.test(key) && +key <= slides.length) jump(key);
   else switch (key) {
+    case 'l':
+      if(!stage.hidden && live[current+1] && !e.repeat){
+        elapsed=slides[current].duration;
+        wake();
+        openLive(live[current+1],{saved:e.shiftKey});
+      }
+      break;
+    case 't': jump(10); break;
     case '0': jump(stage.hidden ? current+1 : 0); break;
     case 'pagedown': case 'arrowright': case 'arrowdown': case ' ':
       jump(Math.min(current + 2, slides.length)); break;
@@ -130,5 +148,6 @@ document.addEventListener('visibilitychange', wake);
 reduced.addEventListener('change', wake);
 await Promise.all([document.fonts.load('720 248px Geist'), document.fonts.load('520 40px Mono'),
   ...Array.from(document.images, image => image.decode())]);
+fitLines();
 show();
 resize();

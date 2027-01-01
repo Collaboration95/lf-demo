@@ -23,3 +23,14 @@ export function aim(camera,target,x,y,zoom,elevation,theta=0) {
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
 }
+
+// Fit individual lines once, after the local typefaces load, before hiding
+// any sections. A longer edit keeps its original anchor and line height.
+export function line(text,width,cls=''){
+  return `<span class="fit ${cls}" style="width:${width}px"><span>${text}</span></span>`;
+}
+export function fitLines(){
+  const nodes=Array.from(document.querySelectorAll('.fit > span'));
+  const scales=nodes.map(el=>Math.min(1,el.parentNode.clientWidth/el.offsetWidth));
+  nodes.forEach((el,i)=>{if(scales[i]<1)el.style.transform='scale('+scales[i]+')'});
+}

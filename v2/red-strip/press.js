@@ -166,6 +166,12 @@ void main(){
   float pressure=noise(p*.012);
   vec2 q=p+vec2(ink,noise(p*.084)-.5)*mix(.45,.21,hero);
   vec4 c=pick(q);
+  // Tiny replay frames are printed as solid silhouettes. Leave the
+  // halftone, inset outlines and registration offset for the big panel.
+  if(hero==0.){
+    gl_FragColor=c.a>.5 ? vec4(black,1.) : vec4(0.);
+    return;
+  }
   float outer=0.,edge=0.,ao=0.;
   float width=mix(1.24,4.5,hero)*(.54+.97*pressure);
   for(int j=0;j<8;j++){

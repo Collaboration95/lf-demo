@@ -1,21 +1,26 @@
-import {section,fade} from './tools.js';
+import {section,fade,line} from './tools.js';
 import {profile,samples} from './profile.js';
 
 // Magnify a complete, uninterrupted sequence from the script run.
 // The next event is the actual picture that brought the count to zero.
-export function map(ctx){
+export function alarm(ctx,c){
   const events=ctx.day.events.filter(e=>e.run===ctx.story.gap.run);
-  const end=events.findIndex((e,i)=>e.beat==='o' && events[i-1]?.count===8);
+  const end=events.findIndex((e,i)=>e.beat==='o' && events[i-1]?.count>=ctx.story.bell.limit);
   const sequence=events.slice(end-events[end-1].count,end+1);
-  const count=sequence.length-1, start=104, width=159, base=819, height=74;
+  const count=sequence.length-1, start=105, width=125, base=756, height=45;
   const root=section('map',`
-    <h1>Each move adds <b>heat.</b><br>A new picture <em>cools it.</em></h1>
-    ${sequence.map((e,i)=>`<div style="left:${start+(i+.5)*width+(e.count?0:164)}px;top:${base-e.count*height}px">${e.count?'':'<span>New picture</span>'}${e.count}</div>`).join('')}
-    <p>After the hackathon I turned five logs into one replay in Langfuse.</p>`);
-  const labels=root.querySelectorAll('div');
-  const paint=profile(ctx,{steps:samples(sequence.map(e=>e.count)),count,start,width,base,height},`
+    <h1>${line(c.title,1195)}${line(c.condition,960,'ice')}</h1>
+    ${sequence.map((e,i)=>`<div class="level" style="left:${start+(i+.5)*width+(e.count?0:110)}px;top:${base-e.count*height}px">${e.count?'':line(c.reset,346)}${e.count}</div>`).join('')}
+    <div class="times">
+      <div>${line(c.first,342,'time hot')}${line(c.alarm,497)}</div>
+      <div>${line(c.decision,342,'time')}${line(c.human,497)}</div>
+    </div>`);
+  const labels=root.querySelectorAll('.level');
+  labels[ctx.story.bell.limit-1].classList.add('ring');
+  const times=root.querySelector('.times');
+  const paint=profile(ctx,{steps:samples(sequence.map(e=>e.count)),count,start,width,base,height,limit:ctx.story.bell.limit},`
     uniform sampler2D steps;
-    uniform float count,start,width,base,height;
+    uniform float count,start,width,base,height,limit;
     float readStep(float i){
       return texture2D(steps,vec2((clamp(i,0.,count)+.5)/(count+1.),.5)).r*step(0.,i);
     }
@@ -75,10 +80,18 @@ export function map(ctx){
       c+=ice*(.12*spike(y,.012)+.27*spike(y,.062)+spike(y,.47));
       c+=vec3(.61,.74,1.)*spike(y,.13)*smoothstep(-22.,45.,face)*cool;
       c+=ice*spike(length(vec2(face,y)),.018)*cool;
+      vec2 relative=vec2((x-limit+.5)*width,y-limit*height);
+      float distanceToBell=length(relative);
+      float ring=smoothstep(limit-.35,limit,front);
+      float wave=(front-limit+.33)*123.;
+      c+=vec3(1.,.37,.065)*ring*spike(distanceToBell,.012)*.84;
+      c+=vec3(1.,1.,.48)*ring*spike(distanceToBell,.058)*1.8;
+      c+=vec3(1.,.77,.29)*ring*spike(distanceToBell-wave,.25)*spike(wave,.009);
       return c;
     }`);
-  return {root,duration:1720,draw(t){
+  return {root,duration:1990,draw(t){
     paint(t);
+    times.style.opacity=fade(t,.76,.90);
     labels.forEach((node,i)=>node.style.opacity=fade(t*(count+1.4),i+.22,i+1));
   }};
 }

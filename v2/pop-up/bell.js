@@ -1,10 +1,10 @@
 import * as T from 'three';
 import {group,mesh,card,rect,dot,line,lift,rad} from './paper.js';
-import {copy,white,gold,red,dark,letter,print,pin,text,ease} from './tools.js';
+import {couplet,fill,white,gold,red,dark,letter,print,pin,text,ease} from './tools.js';
 
 const redCard=0xd52724,sun=0xffc344,shine=0xffe08b,orange=0xff8623,navy=0x12263f;
 function schoolBell(board){
-  const pivot=group(board,0,6.39,.11);
+  const pivot=group(board,0,6.605,.11);
   pivot.scale.setScalar(.93);
   const bell=group(pivot);
   rect(bell,0,.29,0,.73,1.37,.18,navy,.16);
@@ -48,12 +48,13 @@ function schoolBell(board){
   }
   pin(bow,0,0,.26,.433);
   // Two die-cut strokes swing with the lip of the bell.
+  const sound=group(board);
   for(const s of [-1,1]){
-    const ray=group(board,s*2.79,3.57,.9);ray.scale.x=s;
+    const ray=group(sound,s*2.79,3.57,.9);ray.scale.x=s;
     card(ray,[[.09,.72],[.57,1.61],[.81,1.41]],shine);
     card(ray,[[.21,.32],[1.24,.87],[1.28,.51]],shine);
   }
-  return {pivot,clapper};
+  return {pivot,clapper,sound,bell};
 }
 function dial(board,time){
   const root=group(board,0,4.32,0);
@@ -78,33 +79,41 @@ function dial(board,time){
   pin(bezel,0,0,1.103,.228);
   return hands;
 }
-export function bell({bell,human_call:call}){
-  const first=bell.first.slice(0,5);
+export function bell(c,{bell,human_call:call}){
+  const period=215,ring=period*bell.limit;
   return {
     color:'#8f203c',
-    left:copy('It first rang','at '+first+'.',white,gold),
-    right:copy('I caught on','at '+call.at+'.',white,gold),
-    alt:'On replay, my counter first rang at '+first+' after '+bell.limit+' moves without a new photo. I caught on at '+call.at+'.',
+    left:couplet(...c.headline,white,gold),
+    right:couplet(...c.result,white,gold),
+    duration:ring+1160,
     mount(left,right){
       const a=lift(left,-5.29,2.08,3.84,41,0x591838,[0]);
       const b=lift(right,5.15,2.06,3.67,42,0x671437,[-1.51,1.51]);
-      const {pivot,clapper}=schoolBell(a.board);
+      const {pivot,clapper,sound,bell:shell}=schoolBell(a.board);
       const hands=dial(b.board,call.at);
       const tab=group(b.board,0,.16,1.11);
       tab.rotation.z=-.059;
-      const quote=call.text.slice(call.text.indexOf("I'm")).replace("'",'’').split(' is ');
-      for(const [g,words,col] of [[a.board,['My counter on replay',bell.limit+' moves without a new photo'],navy],[tab,['“'+quote[0]+' is',quote[1]+'”'],0xffeed3]]){
-        const h=g===tab?1.77:1.53,z=g===tab?0:1.05;
+      // The count advances behind a rectangular cut in the bell.
+      rect(shell,0,-1.99,.83,2.09,1.41,.136,navy,.14,orange);
+      const digits=Array.from({length:bell.limit+1},(_,count)=>
+        text(shell,0,-1.96,1,fill(c.count,{count}),1.74,1.27,count===bell.limit?gold:white));
+      for(const [g,words,col] of [[group(a.board,0,-.394,0),[c.counter,...c.rule],navy],[tab,c.quote,0xffeed3]]){
+        const h=g===tab?1.77:2.086,z=g===tab?0:1.05;
         rect(g,0,h/2,z,8.18,h,.11,col,.107,0xff9433);
-        print(g,0,h/2,z+.131,8,h,(c,w,h)=>{
-          words.forEach((s,i)=>letter(c,s,w/2,h*(i+.55)/words.length,w-.71,g===tab?.76:i?.52:.64,g===tab?dark:i?white:gold));
+        print(g,0,h/2,z+.131,8,h,(ctx,w,h)=>{
+          words.forEach((s,i)=>letter(ctx,s,w/2,h*(i+.51)/words.length,w-.71,g===tab?.76:i?.597:.674,g===tab?dark:i?white:gold));
         });
         for(const s of [-1,1])pin(g,s*3.87,h/2,z+.14,.134);
       }
-      return angle=>{
+      return (angle,ms)=>{
         const f=angle/Math.PI;a.set(angle);b.set(angle);
-        pivot.rotation.z=.17+Math.sin(f*Math.PI*4)*(1-f)*.57;
-        clapper.rotation.z=.36-Math.sin(f*Math.PI*4)*(1-f)*.88;
+        const n=Math.min(bell.limit,Math.floor(ms/period));
+        digits.forEach((digit,i)=>digit.visible=i===n);
+        const t=Math.max(ms-ring,0)/1000;
+        const swing=Math.sin(t*15)*Math.exp(-t*3.1);
+        sound.visible=n===bell.limit;
+        pivot.rotation.z=.16*ease(t,0,.8)+swing*.49;
+        clapper.rotation.z=.36*ease(t,0,.8)-swing*.93;
         for(const {hand,deg} of hands)hand.rotation.z=rad(-deg+176*(1-f));
         tab.position.y=.16+.93*(1-ease(f,.51,1));
       };

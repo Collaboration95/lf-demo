@@ -1,0 +1,335 @@
+{
+ "note": "Extra facts for the v2 decks. Scripts and runs are copied from data/day.jsonl and shared/story.json. The asks are Guru's messages that day, shortened, so show them without quotation marks.",
+ "asks": [
+  {
+   "time": "11:55",
+   "text": "Pick something up."
+  },
+  {
+   "time": "11:56",
+   "text": "A real pickup. Less caution."
+  },
+  {
+   "time": "11:59",
+   "text": "Real movements, not 5 degrees."
+  },
+  {
+   "time": "12:03",
+   "text": "Real actions."
+  },
+  {
+   "time": "12:06",
+   "text": "Why is the arm so slow?"
+  },
+  {
+   "time": "12:08",
+   "text": "What is going wrong?"
+  },
+  {
+   "time": "12:10",
+   "text": "Is this one big mistake?"
+  }
+ ],
+ "scripts": [
+  {
+   "time": "11:11",
+   "run": "astra-scripts",
+   "name": "first-test.py",
+   "lines": 38
+  },
+  {
+   "time": "11:27",
+   "run": "astra-scripts",
+   "name": "jaw.py",
+   "lines": 43
+  },
+  {
+   "time": "11:27",
+   "run": "astra-scripts",
+   "name": "repeat.py",
+   "lines": 46
+  },
+  {
+   "time": "11:31",
+   "run": "astra-scripts",
+   "name": "wrist-test.py",
+   "lines": 48
+  },
+  {
+   "time": "11:32",
+   "run": "astra-scripts",
+   "name": "paper.py",
+   "lines": 92
+  },
+  {
+   "time": "11:40",
+   "run": "astra-scripts",
+   "name": "capture.py",
+   "lines": 12
+  },
+  {
+   "time": "11:40",
+   "run": "astra-scripts",
+   "name": "bend.py",
+   "lines": 51
+  },
+  {
+   "time": "11:53",
+   "run": "astra-scripts",
+   "name": "bend10.py",
+   "lines": 51
+  },
+  {
+   "time": "11:54",
+   "run": "astra-scripts",
+   "name": "full-capture.py",
+   "lines": 12
+  },
+  {
+   "time": "11:56",
+   "run": "astra-scripts",
+   "name": "iphone_video.py",
+   "lines": 64
+  },
+  {
+   "time": "11:57",
+   "run": "astra-scripts",
+   "name": "span.py",
+   "lines": 48
+  },
+  {
+   "time": "11:58",
+   "run": "astra-scripts",
+   "name": "survey.py",
+   "lines": 51
+  },
+  {
+   "time": "11:58",
+   "run": "astra-scripts",
+   "name": "sidecapture.py",
+   "lines": 12
+  },
+  {
+   "time": "11:59",
+   "run": "astra-scripts",
+   "name": "paper_measure.py",
+   "lines": 43
+  },
+  {
+   "time": "12:01",
+   "run": "astra-scripts",
+   "name": "reach.py",
+   "lines": 58
+  },
+  {
+   "time": "12:01",
+   "run": "astra-scripts",
+   "name": "reachcapture.py",
+   "lines": 12
+  },
+  {
+   "time": "12:03",
+   "run": "astra-scripts",
+   "name": "warm.py",
+   "lines": 60
+  },
+  {
+   "time": "12:03",
+   "run": "astra-scripts",
+   "name": "warmcam.py",
+   "lines": 12
+  },
+  {
+   "time": "12:03",
+   "run": "astra-scripts",
+   "name": "watchwarm.py",
+   "lines": 11
+  },
+  {
+   "time": "12:03",
+   "run": "astra-scripts",
+   "name": "combine.py",
+   "lines": 10
+  },
+  {
+   "time": "12:07",
+   "run": "astra-scripts",
+   "name": "speed.py",
+   "lines": 54
+  },
+  {
+   "time": "12:07",
+   "run": "astra-scripts",
+   "name": "speedcam.py",
+   "lines": 13
+  },
+  {
+   "time": "12:07",
+   "run": "astra-scripts",
+   "name": "speedsample.py",
+   "lines": 12
+  },
+  {
+   "time": "12:07",
+   "run": "astra-scripts",
+   "name": "stats.py",
+   "lines": 8
+  },
+  {
+   "time": "12:09",
+   "run": "astra-scripts",
+   "name": "native.py",
+   "lines": 53
+  },
+  {
+   "time": "12:13",
+   "run": "opus-scripts",
+   "name": "pick.py",
+   "lines": 165
+  },
+  {
+   "time": "12:21",
+   "run": "opus-scripts",
+   "name": "servo.py",
+   "lines": 64
+  },
+  {
+   "time": "12:23",
+   "run": "opus-scripts",
+   "name": "grasp_judge.py",
+   "lines": 131
+  },
+  {
+   "time": "12:24",
+   "run": "opus-scripts",
+   "name": "sweep.py",
+   "lines": 34
+  },
+  {
+   "time": "12:29",
+   "run": "opus-scripts",
+   "name": "blocks.py",
+   "lines": 81
+  },
+  {
+   "time": "12:50",
+   "run": "opus-scripts",
+   "name": "blk2.py",
+   "lines": 105
+  },
+  {
+   "time": "13:04",
+   "run": "opus-scripts",
+   "name": "domino.py",
+   "lines": 73
+  },
+  {
+   "time": "13:06",
+   "run": "opus-scripts",
+   "name": "iphone_cal.py",
+   "lines": 95
+  },
+  {
+   "time": "13:09",
+   "run": "opus-scripts",
+   "name": "accuracy.py",
+   "lines": 585
+  }
+ ],
+ "runs": [
+  {
+   "id": "astra-scripts",
+   "from": "11:10",
+   "agent": "GPT-6.3 Astra",
+   "scripts": 25,
+   "moves_per_look": 5,
+   "blocks": 0
+  },
+  {
+   "id": "opus-scripts",
+   "from": "12:08",
+   "agent": "Opus 5.5",
+   "scripts": 9,
+   "moves_per_look": 43,
+   "blocks": 0
+  },
+  {
+   "id": "pilot-first",
+   "from": "13:32",
+   "agent": "GPT-6.3 Astra",
+   "scripts": 0,
+   "moves_per_look": 2,
+   "blocks": 1
+  },
+  {
+   "id": "pilot-terra",
+   "from": "13:37",
+   "agent": "GPT-6.1 Terra",
+   "scripts": 0,
+   "moves_per_look": null,
+   "blocks": 0
+  },
+  {
+   "id": "pilot-bridge",
+   "from": "13:39",
+   "agent": "GPT-6.3 Astra",
+   "scripts": 0,
+   "moves_per_look": 1,
+   "blocks": 1
+  },
+  {
+   "id": "pilot-tower-1",
+   "from": "13:58",
+   "agent": "GPT-6.3 Astra",
+   "scripts": 0,
+   "moves_per_look": 1,
+   "blocks": 4
+  },
+  {
+   "id": "pilot-tower-2",
+   "from": "14:21",
+   "agent": "GPT-6.3 Astra",
+   "scripts": 0,
+   "moves_per_look": 1,
+   "blocks": 5
+  },
+  {
+   "id": "pilot-final",
+   "from": "14:41",
+   "agent": "GPT-6.3 Astra",
+   "scripts": 0,
+   "moves_per_look": 1,
+   "blocks": 11
+  }
+ ],
+ "docker": {
+  "command": "npm run demo",
+  "url": "localhost:3100",
+  "containers": [
+   "langfuse-web",
+   "langfuse-worker",
+   "clickhouse",
+   "postgres",
+   "redis",
+   "minio"
+  ],
+  "steps": 2636
+ },
+ "any_agent": [
+  {
+   "agent": "Robot",
+   "did": "a move",
+   "saw": "a photo"
+  },
+  {
+   "agent": "Coding agent",
+   "did": "an edit",
+   "saw": "a test run"
+  },
+  {
+   "agent": "Browser agent",
+   "did": "a click",
+   "saw": "the page"
+  }
+ ]
+}

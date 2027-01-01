@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Five decks</title>
+<title>One talk, five decks</title>
 <style>
   :root { color-scheme: dark }
   * { box-sizing: border-box }
@@ -17,19 +17,19 @@
   p { margin: 0; color: #cfcfc9 }
   nav { margin-top: 10px; display: flex; gap: 22px } nav a { color: #fbff81 }
 </style>
-<h1>Five decks, five ideas</h1>
+<h1>One talk, five decks</h1>
 <main></main>
 <script type="module">
 const decks = [
-  ["night-port", "Night Port", "A giant crane near the venue lowers nothing while its board says COMPLETED.", 3, 6],
-  ["block-597", "Block 597", "A sunny housing block with one window for every robot move that day.", 4, 7],
-  ["heat", "Heat", "The day as a mountain range. Every move on an old picture makes it hotter.", 4, 6],
-  ["pop-up", "Pop-Up Book", "The robot picked up air. Then it filed 43 receipts.", 3, 6],
-  ["red-strip", "Red Strip", "The whole day as one comic page, with one very loud punchline.", 6, 5],
+  ["night-port", "Night Port", "Langfuse's six Docker containers, as containers."],
+  ["block-597", "Block 597", "A sunny housing block with one window for every robot move."],
+  ["heat", "Heat", "Every move without a new photo makes the ground hotter."],
+  ["pop-up", "Pop-Up Book", "The robot picked up air, then filed 43 receipts."],
+  ["red-strip", "Red Strip", "A comic that shouts when the robot talks."],
 ];
-document.querySelector("main").innerHTML = decks.map(([slug, name, line, replay, how]) => `<article>
+document.querySelector("main").innerHTML = decks.map(([slug, name, line]) => `<article>
   <a href="${slug}/"><img src="stills/${slug}.webp" alt="${name}, one slide" loading="lazy"></a>
   <h2>${name}</h2><p>${line}</p>
-  <nav><a href="${slug}/">Open the deck</a><a href="${slug}/#${replay}">The replay</a><a href="${slug}/#${how}">How it works</a></nav></article>`).join("");
+  <nav><a href="${slug}/">Open the deck</a><a href="${slug}/#7">The replay</a><a href="${slug}/#6">How it works</a></nav></article>`).join("");
 </script>
 </html>

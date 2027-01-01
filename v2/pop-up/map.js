@@ -1,24 +1,10 @@
 import * as T from 'three';
-import {group,mesh,rect,card,dot,flat,line,path,rad} from './paper.js';
-import {pin,white,dark,gold,letter,print,picture,ease} from './tools.js';
-import {random} from './studio.js';
+import {group,mesh,rect,card,dot,flat,rad} from './paper.js';
+import {pin,white,gold,picture,ease,text,fill} from './tools.js';
 
-const pine=0x125644,green=0x66b545,lime=0xafd244,forest=0x103b30,ice=0xfffeed,navy=0x112641;
+const ice=0xfffeed,navy=0x112641;
 const fire=0xf03f1d,orange=0xff9925,sun=0xffd65a,berry=0xa41334,blue=0x2857b1;
 
-function files(p){
-  rect(p,0,.84,0,2.46,1.68,.1,orange);
-  for(let i=0;i<5;i++){
-    const slip=group(p,(i-2)*.32,.84,.09+i*.07);
-    slip.rotation.z=(2-i)*.23;
-    rect(slip,0,.68,0,1.06,1.89,.04,ice,.048);
-    rect(slip,0,1.47,.06,.95,.19,.02,[fire,orange,0x12b3b3,blue,berry][i],.015);
-    for(let j=0;j<4;j++)rect(slip,-.06,1.21-j*.18,.058,.71,.053,.01,navy,.015);
-  }
-  card(p,[[-1.19,0],[-1.36,1.4],[-.12,1.4],[.13,1.14],[1.36,1.14],[1.17,0]],sun,.52,.09,orange);
-  rect(p,0,.53,.63,1.61,.12,.04,orange);
-  rect(p,0,.76,.63,1.61,.055,.02,orange);
-}
 function rewind(p){
   rect(p,0,.13,0,2.45,.3,.07,navy,.38);
   card(p,[[-1,.22],[0,1.9],[1,.22]],berry,.22,.18);
@@ -36,50 +22,13 @@ function rewind(p){
   rect(reel,.47,-.49,.77,.19,1.55,.08,sun,.12).rotation.z=.77;
   dot(reel,1.01,-1,.88,.24,navy,.36);
   dot(reel,1.01,-1,1.24,.19,orange,.05);
-}
-function flag(parent,x,y,col){
-  rect(parent,x,y,0,.06,1.15,.019,navy);
-  card(parent,[[x,y+.54],[x+.93,y+.47],[x+.7,y+.23],[x+.91,y+.04],[x,y+.1]],col,.08,.045);
-}
-function library(p){
-  for(const s of [-1,1]){
-    const wing=group(p,s*1.52,0,0);
-    rect(wing,0,1.21,0,1.11,2.46,.03,sun,.55,orange);
-    rect(wing,0,2.39,.54,1.21,.19,.02,berry);
-    card(wing,[[-.7,2.47],[0,3.85],[.7,2.47]],fire,.53,.11,orange);
-    card(wing,[[0,3.85],[.7,2.47],[.16,2.47]],berry,.65,.025);
-    for(let i=0;i<3;i++){
-      rect(wing,0,.62+i*.56,.58,.29,.45,.145,navy);
-      rect(wing,-.063,.67+i*.56,.66,.057,.28,.023,0x79c1c8,.017);
-    }
-  }
-  flag(p,0,4.53,fire);
-  rect(p,0,1.53,.46,2.27,3.04,.05,ice,.3,sun);
-  card(p,[[-1.48,3],[0,4.34],[1.48,3]],fire,.79,.12,orange);
-  card(p,[[0,4.34],[1.48,3],[.4,3]],berry,.92,.02);
-  rect(p,0,3,.89,2.96,.15,.015,berry,.1);
-  rect(p,0,.8,.8,.98,1.17,.48,navy);
-  rect(p,0,.7,.87,.66,1.04,.33,blue);
-  rect(p,0,.71,.95,.034,.82,.01,navy);
-  rect(p,0,.21,.91,4.43,.22,.04,berry);
-  rect(p,0,.36,.94,2.48,.17,.023,fire);
-  const logo=picture(p,'./langfuse-icon.svg',0,2.19,.811,1.76,1.76);
-  logo.material=new T.MeshBasicMaterial({map:logo.material.map,transparent:true});
-}
-function quill(p){
-  rect(p,0,.54,.07,1.47,1.01,.16,navy,.52,0x357586);
-  rect(p,0,1.1,.21,1.16,.24,.06,sun,.43,orange);
-  rect(p,0,.56,.63,.85,.12,.035,0x479eae);
-  const q=group(p,0,1.21,.24);q.rotation.z=-.55;
-  card(q,[[0,0],[-.46,.76],[-.64,1.4],[-.26,1.24],[-.65,1.62],[-.68,2.15],[-.35,1.97],[-.64,2.4],[-.45,3.06],[0,3.89],[.54,3.32],[.76,2.52],[.33,2.17],[.7,2.26],[.62,1.33],[.22,1],[.53,1.06]],ice,0,.06,0xb4cdda);
-  card(q,[[0,.08],[0,3.89],[.54,3.32],[.76,2.52],[.33,2.17],[.7,2.26],[.62,1.33],[.22,1],[.53,1.06]],0xffd973,.067,.03);
-  rect(q,0,1.54,.11,.06,3.22,.018,0x893618);
+  return reel;
 }
 function note(p){
   const e=group(p,0,.15,.2);
   e.rotation.z=-.105;
   rect(e,0,1.03,0,2.4,2.04,.03,ice);
-  for(let i=0;i<3;i++)rect(e,0,1.81-i*.21,.08,1.85,.068,.02,blue);
+  card(e,[[-.51,1.6],[-.41,1.75],[-.11,1.55],[.5,1.99],[.62,1.87],[-.08,1.32]],0x006e58,.075,.047);
   card(e,[[-1.47,0],[-1.47,1.49],[0,.51],[1.47,1.49],[1.47,0]],orange,.2,.075);
   card(e,[[-1.47,0],[0,.95],[1.47,0]],sun,.29,.08);
   dot(e,0,.6,.38,.26,berry);
@@ -97,156 +46,133 @@ function abacus(p){
     }
   }
 }
-function tests(p){
-  for(const s of [-1,1]){
-    const tent=group(p,s*1.3,0,.28);
-    const col=s<0?fire:blue;
-    flag(tent,0,1.86,col);
-    card(tent,[[-1.39,0],[0,1.93],[1.39,0]],col,0,.16);
-    card(tent,[[-.96,0],[0,1.93],[.96,0]],ice,.18,.035);
-    card(tent,[[-.61,0],[0,1.26],[.61,0]],navy,.23,.035);
-    card(tent,[[-.61,0],[0,1.26],[-.32,.25]],sun,.27,.04);
+
+// The three pop-ups are hinged to a fold-out insert. Distances in each
+// panel run up the paper from its crease, including the raised arrows.
+function files(p,c){
+  for(const [i,label] of c.sources.entries()){
+    const slip=group(p,0,5.58-i*.862,.09*i);
+    slip.rotation.z=.028-i*.012;
+    rect(slip,0,-.52,0,5.48,1.96,.055,[sun,0x97e7db,0xf9b174,0xc1ead3,ice][i],.07,0xffe5ae);
+    text(slip,0,.005,.087,label,5.28,.599);
   }
+  card(p,[[-2.88,0],[-2.88,1.57],[-.84,1.57],[-.58,1.28],[2.88,1.28],[2.88,0]],orange,.52,.082,sun);
+  rect(p,0,.66,.62,5.54,1.1,.042,navy,.07);
+  text(p,0,.664,.71,c.logs,5.1,.783,white);
 }
-// Each island has three separate contour cuts, with the grain offset.
-function island(g,x,z,w,h,seed){
-  const rand=random(seed);
-  const pts=Array.from({length:36},(_,i)=>{
-    const a=i*Math.PI/18,r=.92+rand()*.1;
-    return [Math.cos(a)*r,Math.sin(a)*r];
-  });
-  for(const [i,col] of [0x7ce1ca,0xfeda83,0x96cc51].entries()){
-    const cut=card(g,pts.map(([a,b])=>[a*(w/2-i*.21),b*(h/2-i*.21)]),col,0,.059,col,.005);
-    cut.rotation.x=-Math.PI/2;cut.position.set(x,.098+i*.07,z);
+function machine(p,c,containers){
+  // Six drawers stand proud of the dark liner. The dog-ears fold over
+  // just the corners so the longest container has the full drawer width.
+  rect(p,0,3.54,0,10.12,7.08,.12,fire,.22,berry);
+  rect(p,0,3.52,.227,9.94,6.91,.065,navy,.12,sun);
+  rect(p,0,6.12,.36,9.71,1.55,.048,ice,.24,orange);
+  const logo=picture(p,'./langfuse-icon.svg',-3.1,6.12,.63,1.49,1.49);
+  logo.material=new T.MeshBasicMaterial({map:logo.material.map,transparent:true});
+  text(p,.825,6.22,.64,c.home,7.33,1.29);
+  text(p,0,4.86,.418,c.docker,9.36,.762,white);
+  for(const [i,container] of containers.entries()){
+    const box=group(p,i%2?2.44:-2.44,3.826-Math.floor(i/2)*.96,.365);
+    const color=[0xffcf62,0x94e5d7,0xffe6a0][Math.floor(i/2)];
+    rect(box,0,0,0,4.766,.838,.024,color,.317,0xe97227);
+    card(box,[[2.105,.412],[2.37,.412],[2.37,.146]],0xf58a20,.691,.018);
+    rect(box,0,-.363,.69,4.68,.034,.008,0xe48c27,.014);
+    text(box,-.022,.04,.73,fill(c.box,{container}),4.56,.611);
   }
+  text(p,0,.762,.425,c.address,9.3,.986,gold);
 }
-function tree(g,x,z,h){
-  const pineTree=group(g,x,.2,z);
-  pineTree.scale.setScalar(h);
-  rect(pineTree,0,.35,0,.106,.7,.02,0x722c14);
-  for(let i=0;i<2;i++){
-    const crown=mesh(pineTree,new T.ConeGeometry(.35-.08*i,.84,5),i?pine:forest,0,.6+.38*i,0);
-    crown.rotation.y=i;
+function experiment(p,c){
+  for(const [i,label] of c.sheets.entries()){
+    const sheet=group(p,(i-.5)*2.69,2.41,.105);
+    sheet.rotation.z=i?-.088:.074;
+    const color=i?blue:fire;
+    rect(sheet,0,1.03,0,2.62,2.17,.045,color,.076,sun);
+    rect(sheet,0,1.03,.097,2.43,1.98,.022,ice,.055);
+    rect(sheet,0,2.01,.172,.94,.265,.034,orange,.069);
+    // Miniatures of the nested trace on the opening page.
+    rect(sheet,0,1.567,.166,1.91,.168,.024,navy,.048);
+    rect(sheet,-.31,1.27,.166,1.07,.159,.02,0x13797b,.048);
+    rect(sheet,-.41,.979,.166,.59,.16,.02,0x13797b,.048);
+    if(i)rect(sheet,.696,1.119,.166,.474,.461,.052,orange,.048);
+    text(sheet,0,.494,.182,label,2.27,.538);
   }
+  rect(p,0,1.205,.34,5.68,2.4,.064,navy,.102,orange);
+  text(p,0,1.915,.47,c.test,5.4,.769,white);
+  c.inputs.forEach((line,i)=>text(p,0,1.105-i*.622,.47,line,5.45,.544,gold));
 }
-function trail(g,pts,col=0xfffbed){
-  const dots=new T.CatmullRomCurve3(pts.map(([x,z])=>new T.Vector3(x,.405,z)));
-  const n=Math.ceil(dots.getLength()/.316);
-  for(let i=0;i<n-1;i++){
-    const p=dots.getPointAt(i/n);
-    const dash=flat(g,p.x,p.z,p.y,.19,.089,.044,col,.033);
-    const d=dots.getTangentAt(i/n);dash.rotation.z=-Math.atan2(d.z,d.x);
-  }
-  const p=dots.getPointAt(1),d=dots.getTangentAt(1);
-  const arrow=group(g,p.x,.42,p.z);arrow.rotation.y=-Math.atan2(d.z,d.x);
-  const head=card(arrow,[[-.48,-.29],[.065,0],[-.48,.29],[-.36,0]],col,0,.05);
-  head.rotation.x=-Math.PI/2;
+function arrow(board,x,y,length,angle,col=ice){
+  const shaft=group(board,x,y,.164);shaft.rotation.z=rad(angle);
+  const a=length/2;
+  card(shaft,[[-a,-.105],[a-.46,-.105],[a-.46,-.335],[a,0],[a-.46,.335],[a-.46,.105],[-a,.105]],col,0,.079,navy);
 }
-function legend(p,x,z,str,w,sub){
-  const label=group(p,x,.52,z);
-  label.rotation.x=-rad(62);
-  const h=sub?1.54:1.01;
-  card(label,[[-w/2-.23,.12],[-w/2-.1,h*.51],[-w/2-.23,h-.06],[w/2+.23,h-.06],[w/2+.1,h*.51],[w/2+.23,.12]],0xf77920,-.09,.055);
-  rect(label,0,h/2,0,w,h,.045,navy,.08,0xffb641);
-  print(label,0,h/2,.096,w,h,(c,w,h)=>{
-    letter(c,str,w/2,sub?.48:.545,w-.23,.64,white);
-    if(sub)letter(c,sub,w/2,1.145,w-.26,.51,gold);
-  });
-}
-export function map(){
+export function map(c,story,talk){
   return {
     color:'#083e55',left:[],right:[],
-    alt:'My replay carried five logs into local Langfuse. My counter read the trace from Langfuse, counted moves between photos and wrote the score back to Langfuse. My AI watcher read from Langfuse and gave one next step. In Langfuse Experiments, the same watcher saw different inputs for the same moments.',
     mount(left){
-      const root=group(left,0,.23,0),rises=[],wings=[];
-      for(const s of [-1,1]){
-        const hinge=group(root,s*6.86,0,0);
-        const panel=group(hinge,-s*6.86,0,0);
-        wings.push({hinge,s});
-        for(const [p,x,w] of [[root,3.43,6.86],[panel,9.04,4.36]]){
-          flat(p,x*s,0,0,w,12.74,.055,0x168aa1,.09,0x81e5db);
-          for(const z of [-6.14,6.14])flat(p,x*s,z,.099,w-.14,.041,.01,0x85e1df,.01);
-          const r=random(109+x*s);
-          for(let j=0;j<13;j++){
-            const u=x*s+(r()-.5)*(w-1.2),v=r()*11.4-5.6;
-            line(p,Array.from({length:7},(_,k)=>[u-.48+k*.16,.117,v+Math.sin(k*2.4)*.061]),0x69cdd1,.018);
-          }
-        }
-        flat(root,s*6.83,0,.09,.04,12.66,.005,0x0f607a,.01);
-      }
-      const center=group(root);
+      const root=group(left,0,.23,0),rises=[];
       root.scale.setScalar(.977);
-      const [west,east]=wings.map(({hinge,s})=>{
-        const face=hinge.children[0];
-        // The outside of the folded map covers the mechanisms inside it.
-        const back=group(face,s*9.04,-.02,0);
-        flat(back,0,0,-.03,4.34,12.73,.05,0x166779,.024);
-        for(const x of [-2.01,2.01])flat(back,x,0,-.054,.039,12.31,.01,sun,.012);
-        for(const z of [-6.14,6.14])flat(back,0,z,-.054,4,.039,.01,sun,.012);
-        const seal=group(back,0,-.063,0);seal.rotation.x=Math.PI/2;
-        dot(seal,0,0,0,1.47,0x114655);
-        for(let i=0;i<8;i++){
-          const ray=group(seal,0,0,.08);ray.rotation.z=i*Math.PI/4;
-          const r=i%2?.82:1.3;
-          card(ray,[[0,0],[0,r],[-.19,.19]],sun);
-          card(ray,[[0,0],[0,r],[.19,.19]],orange);
-        }
-        return group(face);
+      flat(root,0,0,0,11.8,12.74,.044,0x11657a,.085,0x81e5db);
+      const wings=[-1,1].map(s=>{
+        const hinge=group(root,s*5.9,0,0);
+        const panel=group(hinge,s*2.795,0,0);
+        flat(panel,0,0,0,5.56,12.74,.053,0x168b93,.089,0x81e5db);
+        flat(panel,-s*2.735,0,.095,.057,12.56,.01,0x0d5364,.014);
+        for(const x of [-2.6,2.6])flat(panel,x,0,-.028,.043,12.29,.01,sun,.015);
+        for(const z of [-6.14,6.14])flat(panel,0,z,-.028,5.24,.043,.01,sun,.015);
+        return {hinge,panel,s};
       });
-      function stop(g,x,z,w,h,model,label,span,sub){
-        island(g,x,z-.47,w,h,w*135);
-        const hinge=group(g,x,.32,z);
-        const toy=group(hinge,0,sub?.35:0,0);
-        model(toy);rises.push(hinge);
-        legend(g,x,z+(sub?1.57:1.46),label,span,sub);
+      const [{panel:west},{panel:east}]=wings;
+      function popup(parent,x,z,delay=0,scale=1){
+        const board=group(parent,x,.22,z);
+        board.scale.setScalar(scale);
+        rises.push({board,delay,scale});
+        return board;
       }
-      stop(west,-9.05,-2.26,4.22,5.28,files,'Five logs',3.31);
-      stop(center,-4.84,-2.42,3.89,5.16,rewind,'My replay',3.35);
-      stop(center,0,-1.98,5.83,6.57,library,'Local Langfuse',4.85);
-      stop(center,4.86,-2.34,3.87,5.32,quill,'My AI watcher',3.9);
-      stop(east,9.05,-2.21,4.18,5.1,note,'One next step',3.75);
-      stop(center,-4.27,4.32,5.07,4.33,abacus,'My counter',5.89,'Moves between photos');
-      stop(center,3.24,4.31,6.5,4.37,tests,'Langfuse Experiments',7.86,'Same AI, same moments, new inputs');
-      for(const [p,x,z,h] of [[west,-10.39,-3.95,1.21],[west,-10.59,-3.46,.83],[center,-5.97,-4.32,1],[center,-1.86,-4.65,1.58],[center,-2.34,-4,1.1],[center,1.97,-4.5,1.19],[center,5.91,-3.34,1.1],[east,10.37,-3.37,1.37],[east,10.61,-2.73,.95],[center,-6.03,3.34,.89],[center,5.74,3.44,1.26],[center,5.22,3.36,.82]])tree(p,x,z,h);
-      trail(center,[[-7.81,-2.68],[-7,-3.26],[-6.08,-2.61]]);
-      trail(center,[[-3.63,-2.68],[-3,-3.13],[-2.13,-2.65]]);
-      trail(center,[[2,-2.58],[2.95,-3.5],[4.19,-2.78]]);
-      trail(center,[[5.65,-2.52],[6.61,-3.08],[7.65,-2.62]]);
-      trail(center,[[-2,-.23],[-7.63,1.14],[-6.55,2.46]]);
-      trail(center,[[-2.53,3.92],[-1.26,3.5],[-.91,.07]],0xffd656);
-      legend(center,-1.42,2.68,'Score',2.13);
-      trail(center,[[1.92,-.17],[7.17,.96],[5.54,2.17]]);
-      // A folded paper boat on one wing, a compass rose on the other.
-      const boat=group(west,-8.86,.24,4.11);
-      rises.push(boat);
-      card(boat,[[-1.28,.66],[1.28,.66],[.72,0],[-.76,0]],ice,0,.065);
-      card(boat,[[-1.28,.66],[1.28,.66],[.13,.31]],0x83c8de,.07,.03);
-      card(boat,[[-.18,.74],[-.18,2.32],[-1.07,.74]],sun,0,.08);
-      card(boat,[[-.06,.74],[-.06,2.64],[1,.74]],ice,0,.08);
-      card(boat,[[-.06,2.64],[.26,.74],[1,.74]],fire,.09,.045);
-      const compass=group(east,9.23,.16,3.55);compass.rotation.x=-Math.PI/2;
-      dot(compass,0,0,0,1.29,navy,.05);
-      dot(compass,0,0,.06,1.2,sun,.03);
-      dot(compass,0,0,.1,1.13,0x126587,.03);
-      for(let k=0;k<8;k++){
-        const point=group(compass,0,0,k%2?.14:.21);point.rotation.z=k*Math.PI/4+.19;
-        const h=k%2?1:1.53;
-        card(point,[[-.28,0],[0,h],[0,0]],k?ice:fire,0,.024);
-        card(point,[[.28,0],[0,h],[0,0]],k?0x72c3dc:berry,0,.024);
-      }
-      pin(compass,0,0,.27,.19);
+      const rack=popup(root,0,.64);
+      machine(rack,c,talk.docker.containers);
+      const source=popup(west,0,-.48,.03);
+      files(source,c);
+      const reelBase=popup(west,0,3.53,.07,.91);
+      const reel=rewind(reelBase);
+      const play=popup(west,0,5.87,.09);
+      rect(play,0,1.05,0,5.42,2.08,.052,navy,.11,orange);
+      text(play,0,1.519,.14,c.replay,5.17,.675,white);
+      text(play,0,.614,.14,c.steps,5.15,.804,gold);
+      const advice=popup(east,0,-.65,.13);
+      const envelope=group(advice,-.16,2.36,0);
+      envelope.scale.setScalar(1.52);
+      note(envelope);
+      rect(advice,0,1.142,.31,5.38,2.28,.057,navy,.117,sun);
+      text(advice,0,1.642,.46,c.watcher,5.1,.846,white);
+      text(advice,0,.628,.46,c.advice,5.1,.735,gold);
+      experiment(popup(east,0,5.87,.17),c);
+
+      const base=popup(root,0,5.87,.12);
+      rect(base,0,1.184,0,10.02,2.361,.068,navy,.12,orange);
+      const beads=group(base,-3.301,.185,.146);beads.scale.setScalar(.835);
+      abacus(beads);
+      text(base,1.552,1.635,.156,c.counter,6.34,.859,white);
+      text(base,1.552,.629,.156,c.metric,6.32,.618,gold);
+      const routes=popup(root,0,2.815,.12);
+      arrow(routes,-3.37,.786,1.13,-90);
+      text(routes,-1.798,.801,.218,c.trace,2.06,.682,white);
+      arrow(routes,3.37,.786,1.13,90,sun);
+      text(routes,1.826,.801,.218,c.score,2.14,.699,gold);
+      arrow(popup(root,-6.26,2.15,.09),0,.754,2.1,18);
+      arrow(popup(root,5.54,-2.21,.12),0,.871,.89,0);
+      arrow(popup(root,5.54,1.10,.17),0,.674,1.19,-31);
       return angle=>{
         const f=angle/Math.PI;
         const close=1-ease(f,.03,.63);
+        reel.rotation.z=(1-ease(f,.25,1))*-Math.PI*1.7;
         for(const {hinge,s} of wings){
           hinge.rotation.z=s*rad(179)*close;
           hinge.position.y=.53*close;
         }
-        for(const floor of [west,east,center]){
-          floor.position.y=.131*(1-ease(f,.32,.74));
-          floor.scale.y=.091+.909*ease(f,.32,.74);
+        for(const {board,delay,scale} of rises){
+          const open=ease(f,.33+delay,.82+delay);
+          board.rotation.x=rad(-89+41*open);
+          board.scale.z=scale*(.055+.945*open);
         }
-        for(const [k,h] of rises.entries())h.rotation.x=rad(-89+41*ease(f,.32+k*.038,.83+k*.021));
       };
     }
   };
