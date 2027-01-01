@@ -1,5 +1,4 @@
 import * as T from '../../shared/three.module.min.js'
-import {notes} from '../../deck/notes.js'
 import {viaduct} from './viaduct.js'
 import {paint} from './bay.js'
 import {signal} from './signal.js'
@@ -7,7 +6,7 @@ import {interchange} from './day.js'
 import {hoist,closeAt} from './gantry.js'
 
 const story=await fetch('../../shared/story.json').then(r=>r.json())
-const main=document.querySelector('main'),slides=[...main.children],aside=document.querySelector('aside')
+const main=document.querySelector('main'),slides=[...main.children]
 const still=new URLSearchParams(location.search).has('still')||matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const canvas=()=>Object.assign(document.createElement('canvas'),{width:1920,height:1080})
@@ -136,15 +135,7 @@ function show(i){
  window.__ready=false
  mount(i)
  slides.forEach((s,j)=>s.hidden=i!==j)
- aside.replaceChildren()
- for(const [at,words] of notes[i]??[]){
-   const row=document.createElement('p'),time=document.createElement('b')
-   time.textContent=at
-   row.append(time,'  '+words)
-   aside.append(row)
- }
- aside.scrollTop=0
- if(i===6){aside.hidden=true;window.__ready=true;return}
+ if(i===6){window.__ready=true;return}
  if(!renderer){
    plates[i].decode().then(()=>{if(active===i)window.__ready=true})
    return
@@ -184,7 +175,6 @@ addEventListener('keydown',e=>{
  if(k==='arrowright'||k==='arrowdown'||(k===' '&&!e.shiftKey))navigate(active===6?0:Math.min(5,active+1))
  else if(k==='arrowleft'||k==='arrowup'||k===' ')navigate(active===6?6:Math.max(0,active-1))
  else if(/^[0-6]$/.test(k))navigate(+k?+k-1:6)
- else if(k==='n'&&active!==6)aside.hidden=!aside.hidden
  else if(k==='c')window.open('../../cockpit/','_blank','noopener')
  else if(k==='f'){
    if(document.fullscreenElement)document.exitFullscreen()

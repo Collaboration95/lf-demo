@@ -9,4 +9,4 @@
 - The replay compresses time to one panel per move. The small panels show silhouettes of the recorded poses, with the final pose in the large panel. It holds the timestamp of the unpublished picture until the next overhead picture in gap.close.frames. The tower page shows just the top-left 396 by 297 pixels of the last overhead image in final.items. See ../../shared/CREDITS.md.
 - Each experiment grid shows five tries at each of the twelve moments before the human decision. Filled speech balloons mark correct calls.
 - Langfuse icon copied unmodified from https://langfuse.com/brand. Langfuse does not sponsor or endorse this project.
-- QR copied unmodified from ../../deck/qr.svg.
+- qr.svg points to https://github.com/Collaboration95/lf-demo.

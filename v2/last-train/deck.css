@@ -9,8 +9,6 @@ h1 span{display:block;white-space:nowrap}
 .grasp h1{top:310px}
 .mark{position:absolute;left:636px;top:409px;width:308px;transform:rotate(-8.7deg)}
 .code{position:absolute;left:113px;top:483px;width:369px;height:369px}
-aside{position:fixed;inset:auto 0 0;max-height:56vh;overflow:auto;background:#031b2df7;padding:1em 6%;font:500 clamp(16px,1.5vw,34px)/1.44 Plex,monospace}
-aside p+p{margin-top:.8em}
 @page{size:1920px 1080px;margin:0}
 @media print{
   html,body{overflow:visible;background:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -18,7 +16,7 @@ aside p+p{margin-top:.8em}
   section[hidden],.plate{display:block}
   section{break-inside:avoid;break-after:page}
   .release{break-after:auto}
-  .field,.field[hidden],aside,.live{display:none}
+  .field,.field[hidden],.live{display:none}
 }
 .alarm h1{font-size:100px}
 .board{position:absolute;top:312px;left:110px;width:1050px;height:340px;display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;

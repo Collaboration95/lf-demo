@@ -10,6 +10,6 @@ The presenter can edit the ten entries in [copy.js](./copy.js). The deck imports
 - The shared SO-101 mesh in `../../shared/arm.js` was simplified and packed from TheRobotStudio’s SO-ARM100 via Hebbian Robotics’ RUA under Apache 2.0. See `../../shared/CREDITS.md`. Heat smooths the shell normals and adds a matte housing, cable, loose blocks and contact shadows. The December view and gripper detail are illustrations. The replay interpolates recorded joint and jaw positions.
 - The real overhead images in `../../data/frames/` are five crops from the final run, each drawn from the top-left 396 × 297 source pixels, ending on the last photo, and the next photo after the long gap. The preceding photo has no published frame.
 - The Langfuse icon is the unmodified official file from [Langfuse](https://langfuse.com/brand). This demo is independent of Langfuse.
-- The QR is copied unchanged from `../../deck/qr.svg`.
+- The QR is copied unchanged from `../red-strip/qr.svg`.
 - Geist and Geist Mono by The Geist Project Authors are distributed under the SIL Open Font License 1.1. The variable fonts and their licence files are copied from `../../cockpit/`.
 - The shared three.js r188 library and RoundedBoxGeometry are distributed under MIT. See `../lib/three/LICENSE`.
